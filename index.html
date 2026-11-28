@@ -170,7 +170,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
   <div id="cats"></div>
  </section>
  <p class="status" id="status">Conectando…</p>
- <p class="status" style="margin-top:4px">Versión 5 · 28 nov</p>
+ <p class="status" style="margin-top:4px">Versión 6 · 28 nov</p>
 </main>
 
 <div class="ov" id="gate" hidden><div class="sheet"><form id="gateF" class="f"><h2 class="w" style="margin:0">Bienvenidos</h2>
@@ -281,10 +281,9 @@ function render(){
  const tc=G.reduce((s,g)=>s+travelCost(g),0),fb=T.filter(g=>g.flightBooked).length,rb=T.filter(g=>g.roomBooked).length;
  const P_=G.filter(GRP.pend[1]),N_=G.filter(GRP.no[1]),pp=P_.reduce((s,g)=>s+head(g),0),np=N_.reduce((s,g)=>s+head(g),0),paid=T.filter(GRP.paid[1]).length;
  const guestStats=stat("Personas en total",people,`${G.length} invitaciones`,"all")+stat("Confirmados",yes,`de ${people} personas`,"si")
-  +stat("Pendientes de confirmar",pp,`${P_.length} invitaciones`,"pend")+stat("No asisten",np,`${N_.length} invitaciones`,"no")
-  +stat("Con viaje y hospedaje",tp,`${T.length} invitaciones`,"travel")+stat("Viaje ya pagado",paid,`de ${T.length} · vuelo y cuarto`,"paid")
-  +stat("Vuelos por comprar",T.length-fb,`de ${T.length} invitaciones`,"flight")+stat("Cuartos por reservar",T.length-rb,`de ${T.length} invitaciones`,"room")
-  +stat("Costo de viajes",fmt(tc),"vuelos + hotel","travel");
+  +stat("Pendientes de confirmar",pp,`${P_.length} invitaciones`,"pend")
+  +stat("Con viaje y hospedaje",tp,`${T.length} invitaciones`,"travel")
+  +stat("Vuelos por comprar",T.length-fb,`de ${T.length} invitaciones`,"flight");
  $("ovGuests").innerHTML=guestStats;$("gStats").innerHTML=guestStats;
  const P=CATS.reduce((s,c)=>s+planned(c[0]),0),A=CATS.reduce((s,c)=>s+catActual(c[0]),0),PD=CATS.reduce((s,c)=>s+catPaid(c[0]),0),tot=num(st.total);
  const bs=stat("Presupuesto total",fmt(tot),tot?`${fmt(tot-P)} sin asignar`:"escríbelo en Presupuesto")+stat("Planeado",fmt(P),"suma de categorías")+stat("Gastado (real)",fmt(A),tot?`${Math.round(A/tot*100)}% del total`:"")+stat("Pagado",fmt(PD),`${fmt(A-PD)} por pagar`);
@@ -441,7 +440,7 @@ function decorate(g){Object.defineProperty(g,"nights",{value:()=>{if(!g.checkIn|
 
 /* ---------- inicio ---------- */
 /* buscar versión nueva (evita que el teléfono se quede con una copia vieja) */
-const APPV="2026-11-28e";
+const APPV="2026-11-28f";
 fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV="([^"]+)"/);
  if(m&&m[1]!==APPV){let k="";try{k=sessionStorage.getItem(LS+"rv")}catch(e){}if(k!==m[1]){try{sessionStorage.setItem(LS+"rv",m[1])}catch(e){}location.reload()}}}).catch(()=>{});
 try{tab(localStorage.getItem(LS+"tab")||"resumen")}catch(e){}
