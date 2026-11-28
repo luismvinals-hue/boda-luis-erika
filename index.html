@@ -43,6 +43,9 @@ section[hidden]{display:none}
 .stat{background:var(--blush);border-radius:14px;padding:16px 18px}
 .stat small{display:block;color:var(--mute);font-size:14px}.stat b{display:block;font:600 clamp(28px,5vw,36px)/1.15 "Cormorant Garamond",serif;white-space:nowrap;font-variant-numeric:lining-nums}
 .stat span{font-size:14px;color:var(--mute)}
+.stat.tap{display:block;width:100%;text-align:left;border:1px solid transparent;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stat.tap:hover,.stat.tap:active{border-color:var(--gold)}.stat em{display:block;font-style:normal;font-size:13px;color:var(--wine);margin-top:4px;font-weight:500}
+:root[data-theme=dark] .stat em{color:var(--gold)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .stat em{color:var(--gold)}}
 h2{font-size:32px;margin:28px 0 12px}h3{font-size:22px}
 .btn{font:500 16px Jost,sans-serif;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--wine);background:var(--wine);color:#fff;cursor:pointer}
 :root[data-theme=dark] .btn,.btn{}.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
@@ -95,7 +98,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
  nav button{border-radius:12px;flex:1;padding:10px 2px;font-size:14px}
  .f,.f fieldset{grid-template-columns:minmax(0,1fr)}
  .cat .hd{grid-template-columns:minmax(0,1fr) 120px}.cat .hd .act{text-align:left;font-size:14px}.cat .hd .tgl{justify-self:end}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:12px 14px}.stat b{font-size:26px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>:last-child:nth-child(odd){grid-column:1/-1}.stat{padding:12px 14px}.stat b{font-size:26px}
  header{padding-bottom:22px}
 }
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .5s ease}}
@@ -167,7 +170,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
   <div id="cats"></div>
  </section>
  <p class="status" id="status">Conectando…</p>
- <p class="status" style="margin-top:4px">Versión 4 · 28 nov</p>
+ <p class="status" style="margin-top:4px">Versión 5 · 28 nov</p>
 </main>
 
 <div class="ov" id="gate" hidden><div class="sheet"><form id="gateF" class="f"><h2 class="w" style="margin:0">Bienvenidos</h2>
@@ -251,7 +254,23 @@ function catPaid(id){let a=S.items.filter(i=>i.cat===id).reduce((s,i)=>s+num(i.p
 const planned=id=>num((S.settings.planned||{})[id]);
 
 /* ---------- render ---------- */
-function stat(label,big,sub){return `<div class="stat"><small>${label}</small><b class="money">${big}</b>${sub?`<span>${sub}</span>`:""}</div>`}
+function stat(label,big,sub,grp){const inner=`<small>${label}</small><b class="money">${big}</b>${sub?`<span>${sub}</span>`:""}`;return grp?`<button type="button" class="stat tap" data-grp="${grp}">${inner}<em>Ver lista ›</em></button>`:`<div class="stat">${inner}</div>`}
+const GRP={
+ all:["Todas las invitaciones",g=>true],
+ si:["Confirmados",g=>g.rsvp==="si"],
+ pend:["Pendientes de confirmar",g=>!g.rsvp||g.rsvp==="pend"],
+ no:["No asisten",g=>g.rsvp==="no"],
+ travel:["Con viaje y hospedaje",g=>g.type==="travel"],
+ flight:["Vuelos por comprar",g=>g.type==="travel"&&!g.flightBooked],
+ room:["Cuartos por reservar",g=>g.type==="travel"&&!g.roomBooked],
+ paid:["Viaje ya pagado (vuelo y cuarto)",g=>g.type==="travel"&&g.flightBooked&&g.roomBooked]};
+function openGroup(k){const G=GRP[k];if(!G)return;S.grp=k;S.inGroup=true;
+ const list=S.guests.filter(G[1]).sort((a,b)=>(a.name||"").localeCompare(b.name||""));const ppl=list.reduce((s,g)=>s+head(g),0);
+ const cost=list.reduce((s,g)=>s+travelCost(g),0);
+ openSheet(`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">${esc(G[0])}</h2><p class="note" style="margin:4px 0 0">${list.length} invitaciones · ${ppl} personas${cost?` · <span class="money">${fmt(cost)}</span> en viajes`:""}</p></div><button type="button" class="tgl" id="cancel" aria-label="Cerrar">×</button></div>
+ <div class="cards" id="grpList">${list.length?list.map(cardHtml).join(""):`<div class="empty" style="grid-column:1/-1">No hay nadie en este grupo.</div>`}</div>`);
+ $("cancel").onclick=closeSheet;
+ $("grpList").onclick=e=>{const c=e.target.closest(".g");if(!c)return;S.inGroup=false;guestForm(S.guests.find(g=>g.id===c.dataset.id))};}
 function render(){
  const st=S.settings;
  $("sDate").value=st.date||"";$("sCur").value=st.currency||"USD";if(document.activeElement!==$("sTotal"))$("sTotal").value=st.total||"";
@@ -260,7 +279,12 @@ function render(){
  const G=S.guests,T=G.filter(g=>g.type==="travel"),people=G.reduce((s,g)=>s+head(g),0);
  const yes=G.filter(g=>g.rsvp==="si").reduce((s,g)=>s+head(g),0),tp=T.reduce((s,g)=>s+head(g),0);
  const tc=G.reduce((s,g)=>s+travelCost(g),0),fb=T.filter(g=>g.flightBooked).length,rb=T.filter(g=>g.roomBooked).length;
- const guestStats=stat("Personas en total",people,`${G.length} invitaciones`)+stat("Confirmados",yes,`de ${people}`)+stat("Con viaje y hospedaje",tp,`vuelos ${fb}/${T.length} · cuartos ${rb}/${T.length}`)+stat("Costo de viajes",fmt(tc),"vuelos + hotel");
+ const P_=G.filter(GRP.pend[1]),N_=G.filter(GRP.no[1]),pp=P_.reduce((s,g)=>s+head(g),0),np=N_.reduce((s,g)=>s+head(g),0),paid=T.filter(GRP.paid[1]).length;
+ const guestStats=stat("Personas en total",people,`${G.length} invitaciones`,"all")+stat("Confirmados",yes,`de ${people} personas`,"si")
+  +stat("Pendientes de confirmar",pp,`${P_.length} invitaciones`,"pend")+stat("No asisten",np,`${N_.length} invitaciones`,"no")
+  +stat("Con viaje y hospedaje",tp,`${T.length} invitaciones`,"travel")+stat("Viaje ya pagado",paid,`de ${T.length} · vuelo y cuarto`,"paid")
+  +stat("Vuelos por comprar",T.length-fb,`de ${T.length} invitaciones`,"flight")+stat("Cuartos por reservar",T.length-rb,`de ${T.length} invitaciones`,"room")
+  +stat("Costo de viajes",fmt(tc),"vuelos + hotel","travel");
  $("ovGuests").innerHTML=guestStats;$("gStats").innerHTML=guestStats;
  const P=CATS.reduce((s,c)=>s+planned(c[0]),0),A=CATS.reduce((s,c)=>s+catActual(c[0]),0),PD=CATS.reduce((s,c)=>s+catPaid(c[0]),0),tot=num(st.total);
  const bs=stat("Presupuesto total",fmt(tot),tot?`${fmt(tot-P)} sin asignar`:"escríbelo en Presupuesto")+stat("Planeado",fmt(P),"suma de categorías")+stat("Gastado (real)",fmt(A),tot?`${Math.round(A/tot*100)}% del total`:"")+stat("Pagado",fmt(PD),`${fmt(A-PD)} por pagar`);
@@ -268,6 +292,7 @@ function render(){
  const top=CATS.filter(c=>planned(c[0])||catActual(c[0])).sort((a,b)=>catActual(b[0])-catActual(a[0])).slice(0,6);
  $("ovCats").innerHTML=top.length?top.map(c=>barRow(c)).join(""):`<div class="empty">Aún no hay montos. Ve a Presupuesto, escribe el total y reparte por categoría.</div>`;
  renderGuests();renderCats();renderVendors();
+ if(S.inGroup&&!$("ov").hidden){const sc=$("sheet").scrollTop;openGroup(S.grp);$("sheet").scrollTop=sc}
 }
 function renderVendors(){
  const kinds=VK.filter(k=>k[0]!=="otro"),V=S.vendors;
@@ -290,12 +315,13 @@ function renderGuests(){
  const list=S.guests.filter(g=>(S.filter==="all"||g.type===S.filter)&&(!q||[g.name,g.group,g.from,g.hotel].join(" ").toLowerCase().includes(q))).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
  if(!S.guests.length){$("gList").innerHTML=`<div class="empty" style="grid-column:1/-1">Todavía no hay invitados. Toca "Agregar invitado" y marca si necesita vuelo y cuarto o si solo asiste.</div>`;return}
  if(!list.length){$("gList").innerHTML=`<div class="empty" style="grid-column:1/-1">Nadie coincide con la búsqueda.</div>`;return}
- const R={si:["Confirmado","yes"],no:["No asiste","no"],pend:["Pendiente",""]};
- $("gList").innerHTML=list.map(g=>{const r=R[g.rsvp||"pend"]||R.pend;let t="";
+ $("gList").innerHTML=list.map(cardHtml).join("");
+}
+const RS={si:["Confirmado","yes"],no:["No asiste","no"],pend:["Pendiente",""]};
+function cardHtml(g){const r=RS[g.rsvp||"pend"]||RS.pend;let t="";
   if(g.type==="travel"){t=`<div class="meta">Vuelo: ${esc(g.from||"Origen sin definir")}${g.arrive?" · llega "+esc(fdate(g.arrive)):""} · ${g.flightBooked?"vuelo comprado":"vuelo pendiente"}<br>Hotel: ${esc(g.hotel||"Hotel sin definir")}${g.nights()?` · ${g.nights()} noches`:""} · ${g.roomBooked?"cuarto reservado":"cuarto pendiente"}</div><div class="meta money">Costo: ${fmt(travelCost(g))}</div>`}
   return `<button class="g${g.rsvp==="si"?" ok":""}" data-id="${esc(g.id)}"><h3><span>${esc(g.name)}${num(g.plus)?` <small>+${esc(num(g.plus))}</small>`:""}</span></h3>
-  <span class="tag ${g.type==="travel"?"tr":""}">${g.type==="travel"?"Viaje y hospedaje":"Solo asiste"}</span><span class="tag ${r[1]}">${r[0]}</span>${g.side?`<span class="tag">${esc(g.side)}</span>`:""}${g.group?`<span class="tag">${esc(g.group)}</span>`:""}${t}</button>`}).join("");
-}
+  <span class="tag ${g.type==="travel"?"tr":""}">${g.type==="travel"?"Viaje y hospedaje":"Solo asiste"}</span><span class="tag ${r[1]}">${r[0]}</span>${g.side?`<span class="tag">${esc(g.side)}</span>`:""}${g.group?`<span class="tag">${esc(g.group)}</span>`:""}${t}</button>`}
 function renderCats(){
  $("cats").innerHTML=CATS.map(c=>{const id=c[0],p=planned(id),a=catActual(id),w=p?Math.min(100,a/p*100):(a?100:0),its=S.items.filter(i=>i.cat===id),open=S.open[id];
   const auto=id==="travel"?S.guests.filter(g=>g.type==="travel"):[];
@@ -312,7 +338,7 @@ function renderCats(){
 
 /* ---------- formularios ---------- */
 function openSheet(html){$("sheet").innerHTML=html;$("ov").hidden=false;const f=$("sheet").querySelector("input,select");if(f)f.focus()}
-function closeSheet(){$("ov").hidden=true;$("sheet").innerHTML=""}
+function closeSheet(){if(S.grp&&!S.inGroup){openGroup(S.grp);return}S.grp=null;S.inGroup=false;$("ov").hidden=true;$("sheet").innerHTML=""}
 const fld=(k,label,v,type="text",extra="")=>`<div ${extra}><label for="f_${k}">${label}</label><input id="f_${k}" name="${k}" type="${type}" value="${esc(v??"")}" ${type==="number"?'min="0" step="1" inputmode="decimal"':""}></div>`;
 const sel=(k,label,v,opts)=>`<div><label for="f_${k}">${label}</label><select id="f_${k}" name="${k}">${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===v?"selected":""}>${esc(o[1])}</option>`).join("")}</select></div>`;
 const chk=(k,label,v)=>`<label class="chk"><input type="checkbox" name="${k}" ${v?"checked":""}> ${label}</label>`;
@@ -383,7 +409,8 @@ function wireDel(fn,msg){$("cancel").onclick=closeSheet;const d=$("del");if(!d)r
 /* ---------- eventos ---------- */
 function tab(t){for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-selected",b.dataset.t===t);for(const s of document.querySelectorAll("main>section"))s.hidden=s.id!==t;try{localStorage.setItem(LS+"tab",t)}catch(e){}}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b){tab(b.dataset.t);scrollTo(0,0)}};
-$("addGuest").onclick=()=>guestForm();
+$("addGuest").onclick=()=>{S.grp=null;guestForm()};
+for(const id of ["gStats","ovGuests"])$(id).onclick=e=>{const b=e.target.closest("[data-grp]");if(b)openGroup(b.dataset.grp)};
 $("addItem").onclick=()=>itemForm();
 $("addVendor").onclick=()=>vendorForm();
 $("vList").onclick=e=>{const a=e.target.closest("[data-addv]");if(a){vendorForm(null,a.dataset.addv);return}const c=e.target.closest("[data-v]");if(c)vendorForm(S.vendors.find(v=>v.id===c.dataset.v))};
@@ -414,7 +441,7 @@ function decorate(g){Object.defineProperty(g,"nights",{value:()=>{if(!g.checkIn|
 
 /* ---------- inicio ---------- */
 /* buscar versión nueva (evita que el teléfono se quede con una copia vieja) */
-const APPV="2026-11-28d";
+const APPV="2026-11-28e";
 fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV="([^"]+)"/);
  if(m&&m[1]!==APPV){let k="";try{k=sessionStorage.getItem(LS+"rv")}catch(e){}if(k!==m[1]){try{sessionStorage.setItem(LS+"rv",m[1])}catch(e){}location.reload()}}}).catch(()=>{});
 try{tab(localStorage.getItem(LS+"tab")||"resumen")}catch(e){}
