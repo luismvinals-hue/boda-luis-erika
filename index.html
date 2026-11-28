@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Boda Luis y Erika</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -55,10 +56,10 @@ textarea{min-height:70px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}
 .g{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
 .g:hover{border-color:var(--gold)}
-.g.ok{background:light-dark(#e3f4e8,#173026);border-color:light-dark(#9fd3b0,#2f6b4f)}.g.ok .tag:not(.tr){background:light-dark(#fff,#1f1218)}
+.g.ok{background:light-dark(#e3f4e8,#173026);border-color:light-dark(#9fd3b0,#2f6b4f)}.g.ok .tag{background:#ffffff}.g.ok .tag.tr{background:#a9823a;color:#fff}:root[data-theme=dark] .g.ok .tag{background:#1f1218}
 .g h3{font-size:22px;display:flex;justify-content:space-between;gap:8px}
 .tag{display:inline-block;font:500 13px Jost,sans-serif;padding:2px 10px;border-radius:999px;background:var(--blush);color:var(--ink);white-space:nowrap;margin:4px 4px 0 0}
-.tag.tr{background:var(--gold);color:#fff}.tag.yes{color:var(--ok)}.tag.no{color:var(--bad)}
+.tag.tr,.g .tag.tr,.g.ok .tag.tr{background:#a9823a;color:#fff;-webkit-text-fill-color:#fff}.tag.yes{color:var(--ok)}.tag.no{color:var(--bad)}
 .meta{font-size:14px;color:var(--mute);margin-top:6px}
 .money{white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
 .empty{border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mute);margin-top:14px}
@@ -166,6 +167,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
   <div id="cats"></div>
  </section>
  <p class="status" id="status">Conectando…</p>
+ <p class="status" style="margin-top:4px">Versión 4 · 28 nov</p>
 </main>
 
 <div class="ov" id="gate" hidden><div class="sheet"><form id="gateF" class="f"><h2 class="w" style="margin:0">Bienvenidos</h2>
@@ -412,7 +414,7 @@ function decorate(g){Object.defineProperty(g,"nights",{value:()=>{if(!g.checkIn|
 
 /* ---------- inicio ---------- */
 /* buscar versión nueva (evita que el teléfono se quede con una copia vieja) */
-const APPV="2026-11-28c";
+const APPV="2026-11-28d";
 fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV="([^"]+)"/);
  if(m&&m[1]!==APPV){let k="";try{k=sessionStorage.getItem(LS+"rv")}catch(e){}if(k!==m[1]){try{sessionStorage.setItem(LS+"rv",m[1])}catch(e){}location.reload()}}}).catch(()=>{});
 try{tab(localStorage.getItem(LS+"tab")||"resumen")}catch(e){}
