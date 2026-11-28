@@ -90,6 +90,7 @@ textarea{min-height:70px}
 @media(min-width:700px){.ov{align-items:center}.sheet{border-radius:20px}}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .f label{display:block;font-size:14px;color:var(--mute)}.f .w{grid-column:1/-1}
+.seg{max-width:100%}.f fieldset .seg{margin-top:4px;border-radius:22px}
 .f fieldset{grid-column:1/-1;border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
 .f legend{font:600 20px "Cormorant Garamond",serif;padding:0 6px}
 .chk{display:flex!important;gap:8px;align-items:center;min-height:44px;color:var(--ink)!important}.chk input{width:22px;min-height:22px}
@@ -117,7 +118,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
 <header>
  <div class="top">
   <div><h1>Luis <i>&amp;</i> Erika</h1><div class="when" id="when">Elige la fecha de la boda en Resumen</div></div>
-  <button class="btn ghost small" id="shareBtn" style="color:#fbeff3;border-color:rgba(255,255,255,.4)">Compartir acceso</button>
+  <button class="btn ghost small" id="shareBtn" style="color:#fbeff3;border-color:rgba(255,255,255,.4)">⚙ Ajustes</button>
  </div>
  <nav role="tablist">
   <button role="tab" data-t="resumen" aria-selected="true">Resumen</button>
@@ -179,7 +180,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
   <div id="cats"></div>
  </section>
  <p class="status" id="status">Conectando…</p>
- <p class="status" style="margin-top:4px">Versión 10 · 28 nov</p>
+ <p class="status" style="margin-top:4px">Versión 11 · 28 nov</p>
 </main>
 
 <div class="ov" id="gate" hidden><div class="sheet"><form id="gateF" class="f"><h2 class="w" style="margin:0">Bienvenidos</h2>
@@ -279,7 +280,7 @@ const GRP={
  room:["Cuartos por reservar",g=>g.type==="travel"&&!g.roomBooked],
  paid:["Viaje ya pagado (vuelo y cuarto)",g=>g.type==="travel"&&g.flightBooked&&g.roomBooked]};
 function openGroup(k){const G=GRP[k];if(!G)return;S.grp=k;S.inGroup=true;
- const list=S.guests.filter(G[1]).sort((a,b)=>(a.name||"").localeCompare(b.name||""));const ppl=list.reduce((s,g)=>s+head(g),0);
+ const list=S.guests.filter(G[1]).sort(gsort);const ppl=list.reduce((s,g)=>s+head(g),0);
  const cost=list.reduce((s,g)=>s+travelCost(g),0);
  openSheet(`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">${esc(G[0])}</h2><p class="note" style="margin:4px 0 0">${list.length} invitaciones · ${ppl} personas${cost?` · <span class="money">${fmt(cost)}</span> en viajes`:""}</p></div></div>
  <div class="cards" id="grpList">${list.length?list.map(cardHtml).join(""):`<div class="empty" style="grid-column:1/-1">No hay nadie en este grupo.</div>`}</div>`);
@@ -322,9 +323,12 @@ function renderVendors(){
 }
 function barRow(c){const p=planned(c[0]),a=catActual(c[0]),w=p?Math.min(100,a/p*100):(a?100:0);
  return `<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span>${esc(c[1])}</span><span class="money">${fmt(a)} / ${fmt(p)}</span></div><div class="bar"><i class="${a>p&&p?"over":""}" style="width:${w}%"></i></div></div>`}
+function gsort(a,b){const n=(a.name||"").localeCompare(b.name||"");let k="name";try{k=PREF.sort||"name"}catch(e){}
+ if(k==="si")return ((b.rsvp==="si")-(a.rsvp==="si"))||n;if(k==="travel")return ((b.type==="travel")-(a.type==="travel"))||n;
+ if(k==="group")return (a.group||"~").localeCompare(b.group||"~")||n;return n}
 function renderGuests(){
  const q=S.q.toLowerCase();
- const list=S.guests.filter(g=>(S.filter==="all"||g.type===S.filter)&&(!q||[g.name,g.group,g.from,g.hotel,...(g.companions||[])].join(" ").toLowerCase().includes(q))).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+ const list=S.guests.filter(g=>(S.filter==="all"||g.type===S.filter)&&(!q||[g.name,g.group,g.from,g.hotel,...(g.companions||[])].join(" ").toLowerCase().includes(q))).sort(gsort);
  if(!S.guests.length){$("gList").innerHTML=`<div class="empty" style="grid-column:1/-1">Todavía no hay invitados. Toca "Agregar invitado" y marca si necesita vuelo y cuarto o si solo asiste.</div>`;return}
  if(!list.length){$("gList").innerHTML=`<div class="empty" style="grid-column:1/-1">Nadie coincide con la búsqueda.</div>`;return}
  $("gList").innerHTML=list.map(cardHtml).join("");
@@ -473,10 +477,10 @@ function decorate(g){Object.defineProperty(g,"nights",{value:()=>{if(!g.checkIn|
 
 /* ---------- inicio ---------- */
 /* buscar versión nueva (evita que el teléfono se quede con una copia vieja) */
-const APPV="2026-11-28j";
+const APPV="2026-11-28k";
 fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV="([^"]+)"/);
  if(m&&m[1]!==APPV){let k="";try{k=sessionStorage.getItem(LS+"rv")}catch(e){}if(k!==m[1]){try{sessionStorage.setItem(LS+"rv",m[1])}catch(e){}location.reload()}}}).catch(()=>{});
-try{tab(localStorage.getItem(LS+"tab")||"resumen")}catch(e){}
+try{const P=JSON.parse(localStorage.getItem(LS+"prefs")||"{}");tab(P.start||localStorage.getItem(LS+"tab")||"resumen")}catch(e){tab("resumen")}
 function getCode(){
  const m=location.hash.match(/c=([A-Za-z0-9_-]{8,})/);
  if(m){try{localStorage.setItem(LS+"code",m[1])}catch(e){}return m[1]}
@@ -484,13 +488,34 @@ function getCode(){
 }
 let CODE=getCode();
 const shareLink=()=>location.origin+location.pathname+"#c="+CODE;
-$("shareBtn").onclick=()=>{openSheet(`<div class="f"><h2 class="w" style="margin:0">Compartir acceso</h2>
- <p class="w note" style="margin:0">Mándale este enlace por mensaje de texto a quien quieras que use la app. No necesita crear ninguna cuenta. Cualquiera con el enlace puede ver y editar todo, así que compártelo solo con quien ayude a planear.</p>
- <div class="w"><input id="shareL" readonly value="${esc(shareLink())}"></div>
- <div class="w row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="cancel">Cerrar</button><button type="button" class="btn" id="copyL">Copiar enlace</button></div></div>`);
- $("cancel").onclick=closeSheet;
+const PREF={theme:"",size:"",start:"",sort:"name"};
+try{Object.assign(PREF,JSON.parse(localStorage.getItem(LS+"prefs")||"{}"))}catch(e){}
+function applyPrefs(){const r=document.documentElement;if(PREF.theme)r.setAttribute("data-theme",PREF.theme);else r.removeAttribute("data-theme");
+ document.body.style.zoom=PREF.size==="big"?"1.15":PREF.size==="xl"?"1.3":"";}
+function savePrefs(){try{localStorage.setItem(LS+"prefs",JSON.stringify(PREF))}catch(e){}applyPrefs();render()}
+applyPrefs();
+const selH=(k,opts)=>`<select data-psel="${k}" aria-label="${k}">${opts.map(o=>`<option value="${o[0]}" ${(PREF[k]||"")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>`;
+const segH=(k,opts)=>`<div class="seg" data-pref="${k}">${opts.map(o=>`<button type="button" data-v="${o[0]}" aria-pressed="${(PREF[k]||"")===o[0]}">${o[1]}</button>`).join("")}</div>`;
+function settings(){openSheet(`<div class="f"><h2 class="w" style="margin:0">Ajustes</h2>
+ <fieldset><legend>Compartir acceso</legend>
+  <p class="w note" style="margin:0">Mándale este enlace por mensaje de texto a quien quieras que use la app. No necesita crear ninguna cuenta. Cualquiera con el enlace puede ver y editar todo, así que compártelo solo con quien ayude a planear.</p>
+  <div class="w"><input id="shareL" readonly value="${esc(shareLink())}"></div>
+  <div class="w row" style="justify-content:flex-end" id="shareRow"><button type="button" class="btn" id="copyL">Copiar enlace</button></div></fieldset>
+ <fieldset><legend>Vista</legend>
+  <div class="w"><label>Apariencia</label>${segH("theme",[["","Automática"],["light","Clara"],["dark","Oscura"]])}</div>
+  <div class="w"><label>Tamaño de letra</label>${segH("size",[["","Normal"],["big","Grande"],["xl","Muy grande"]])}</div>
+  <div class="w"><label>Pestaña al abrir la app</label>${selH("start",[["","La última usada"],["resumen","Resumen"],["invitados","Invitados"],["proveedores","Proveedores"],["presupuesto","Presupuesto"]])}</div>
+  <div class="w"><label>Orden de la lista de invitados</label>${selH("sort",[["name","Por nombre"],["si","Confirmados primero"],["travel","Los que viajan primero"],["group","Por grupo"]])}</div>
+  <p class="w note" style="margin:0">Estos ajustes de vista son solo para este teléfono; no cambian lo que ven los demás.</p></fieldset>
+ <fieldset><legend>Boda</legend>
+  <div class="w"><label for="setDate">Fecha de la boda</label><input type="date" id="setDate" value="${esc(S.settings.date||"")}"></div></fieldset>
+ <p class="w note" style="margin:0">Versión 11 · 28 nov</p></div>`);
+ $("setDate").onchange=e=>{S.settings.date=e.target.value;saveSettings()};
+ for(const sg of $("sheet").querySelectorAll("[data-pref]"))sg.onclick=e=>{const b=e.target.closest("button");if(!b)return;PREF[sg.dataset.pref]=b.dataset.v;for(const x of sg.children)x.setAttribute("aria-pressed",x===b);savePrefs()};
+ for(const el of $("sheet").querySelectorAll("[data-psel]"))el.onchange=()=>{PREF[el.dataset.psel]=el.value;savePrefs()};
  $("copyL").onclick=async()=>{try{await navigator.clipboard.writeText(shareLink());$("copyL").textContent="¡Copiado!"}catch(e){$("shareL").select();$("copyL").textContent="Selecciona y copia"}};
- if(navigator.share){const b=document.createElement("button");b.type="button";b.className="btn ghost";b.textContent="Enviar…";b.onclick=()=>navigator.share({title:"Boda Luis y Erika",url:shareLink()}).catch(()=>{});$("copyL").before(b)}};
+ if(navigator.share){const b=document.createElement("button");b.type="button";b.className="btn ghost";b.textContent="Enviar…";b.onclick=()=>navigator.share({title:"Boda Luis y Erika",url:shareLink()}).catch(()=>{});$("copyL").before(b)}}
+$("shareBtn").onclick=settings;
 function start(){
  const cfg=window.FIREBASE_CONFIG;
  if(!window.firebase||!cfg||!cfg.apiKey){$("status").textContent="No se pudo conectar con la base de datos.";return}
