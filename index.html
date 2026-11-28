@@ -89,7 +89,7 @@ textarea{min-height:70px}
 .vk .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
 .vk h3{font-size:21px}.vk .why{font-size:14px;color:var(--mute)}
 .vk .vs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px;margin-top:10px}
-.vk .g{padding:10px 14px}.vk .g h3{font-size:19px}
+.vk .g{padding:10px 14px}.vk .g{background:#e6f0fb;border-color:#a9c6e8}.vk .g .tag{background:#ffffff;color:#2a1620}:root[data-theme=dark] .vk .g{background:#16263a;border-color:#2f4f75}:root[data-theme=dark] .vk .g .tag{background:#1f1218;color:#f3e7ec}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .vk .g{background:#16263a;border-color:#2f4f75}:root:not([data-theme=light]) .vk .g .tag{background:#1f1218;color:#f3e7ec}}.vk .g h3{font-size:19px}
 .st-contratado{background:var(--ok)!important;color:#fff!important}.st-descartado{text-decoration:line-through;opacity:.7}
 .status{font-size:13px;color:var(--mute);margin-top:24px}
 table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right}
@@ -170,7 +170,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
   <div id="cats"></div>
  </section>
  <p class="status" id="status">Conectando…</p>
- <p class="status" style="margin-top:4px">Versión 6 · 28 nov</p>
+ <p class="status" style="margin-top:4px">Versión 7 · 28 nov</p>
 </main>
 
 <div class="ov" id="gate" hidden><div class="sheet"><form id="gateF" class="f"><h2 class="w" style="margin:0">Bienvenidos</h2>
@@ -440,7 +440,7 @@ function decorate(g){Object.defineProperty(g,"nights",{value:()=>{if(!g.checkIn|
 
 /* ---------- inicio ---------- */
 /* buscar versión nueva (evita que el teléfono se quede con una copia vieja) */
-const APPV="2026-11-28f";
+const APPV="2026-11-28g";
 fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV="([^"]+)"/);
  if(m&&m[1]!==APPV){let k="";try{k=sessionStorage.getItem(LS+"rv")}catch(e){}if(k!==m[1]){try{sessionStorage.setItem(LS+"rv",m[1])}catch(e){}location.reload()}}}).catch(()=>{});
 try{tab(localStorage.getItem(LS+"tab")||"resumen")}catch(e){}
