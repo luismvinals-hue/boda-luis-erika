@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boda Luis y Erika</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Boda L&amp;E">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#6d2142">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tierno y elegante, pero una herramienta de trabajo clara.
+   IDEA: la suite de invitación: tarjeta de mesa por invitado, sobre lacrado para el presupuesto.
+   PICTURE: la propia lista y el presupuesto, con una cinta de progreso en el encabezado.
+   COLOUR and TYPE: vino #6d2142 dominante, rubor #f4dfe4 de apoyo, oro #a9823a acento; Cormorant + Jost.
+   LAYOUT: encabezado vino a todo lo ancho, pestañas, una columna en móvil; barra inferior en teléfono. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#170d12);--ink:light-dark(#2a1620,#f3e7ec);--mute:light-dark(#77606b,#b9a3ad);
+--wine:light-dark(#6d2142,#4b1630);--blush:light-dark(#f7e8ec,#2a1820);--line:light-dark(#ead7dd,#3a2530);
+--gold:light-dark(#a9823a,#d3ad62);--card:light-dark(#ffffff,#1f1218);--ok:light-dark(#2f6b4f,#7cc4a0);--bad:light-dark(#a3302f,#ef8c86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+header{background:var(--wine);color:#fbeff3;padding:calc(28px + env(safe-area-inset-top)) max(5vw,16px) 0}
+header .top{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(36px,6vw,52px)}header h1 i{color:#e9c98a;font-weight:500}
+.when{font-size:15px;opacity:.9}.when b{font-size:22px;font-family:"Cormorant Garamond",serif}
+nav{max-width:1100px;margin:18px auto 0;display:flex;gap:4px}
+nav button{background:none;border:0;color:#f6dde5;font:500 16px Jost,sans-serif;padding:12px 18px;min-height:44px;border-radius:12px 12px 0 0;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:1100px;margin:auto;padding:24px max(5vw,16px)}
+section[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.stat{background:var(--blush);border-radius:14px;padding:16px 18px}
+.stat small{display:block;color:var(--mute);font-size:14px}.stat b{display:block;font:600 clamp(28px,5vw,36px)/1.15 "Cormorant Garamond",serif;white-space:nowrap;font-variant-numeric:lining-nums}
+.stat span{font-size:14px;color:var(--mute)}
+h2{font-size:32px;margin:28px 0 12px}h3{font-size:22px}
+.btn{font:500 16px Jost,sans-serif;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--wine);background:var(--wine);color:#fff;cursor:pointer}
+:root[data-theme=dark] .btn,.btn{}.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.small{min-height:36px;padding:4px 14px;font-size:14px}.btn.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+input,select,textarea{font:16px Jost,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:70px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;color:var(--ink);font:500 15px Jost,sans-serif;padding:6px 14px;min-height:38px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--wine);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.g:hover{border-color:var(--gold)}
+.g h3{font-size:22px;display:flex;justify-content:space-between;gap:8px}
+.tag{display:inline-block;font:500 13px Jost,sans-serif;padding:2px 10px;border-radius:999px;background:var(--blush);color:var(--ink);white-space:nowrap;margin:4px 4px 0 0}
+.tag.tr{background:var(--gold);color:#fff}.tag.yes{color:var(--ok)}.tag.no{color:var(--bad)}
+.meta{font-size:14px;color:var(--mute);margin-top:6px}
+.money{white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mute);margin-top:14px}
+.cat{border-bottom:1px solid var(--line);padding:14px 0}
+.cat .hd{display:grid;grid-template-columns:minmax(0,1fr) 150px 130px 36px;gap:12px;align-items:center}
+.cat .hd h3{font-size:21px}.cat .hd .act{text-align:right}
+.bar{height:8px;background:var(--blush);border-radius:99px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.bar i.over{background:var(--bad)}
+.items{margin:10px 0 0;padding:0;list-style:none}
+.items li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;flex-wrap:wrap}
+.items li:hover{background:var(--blush)}
+.tgl{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-size:18px}
+.ov{position:fixed;inset:0;background:rgba(20,8,14,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.ov[hidden]{display:none}
+.sheet{background:var(--bg);width:min(680px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px max(4vw,18px) 28px}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:20px}}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.f label{display:block;font-size:14px;color:var(--mute)}.f .w{grid-column:1/-1}
+.f fieldset{grid-column:1/-1;border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.f legend{font:600 20px "Cormorant Garamond",serif;padding:0 6px}
+.chk{display:flex!important;gap:8px;align-items:center;min-height:44px;color:var(--ink)!important}.chk input{width:22px;min-height:22px}
+.note{font-size:14px;color:var(--mute)}
+.vk{border-bottom:1px solid var(--line);padding:14px 0}
+.vk .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.vk h3{font-size:21px}.vk .why{font-size:14px;color:var(--mute)}
+.vk .vs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px;margin-top:10px}
+.vk .g{padding:10px 14px}.vk .g h3{font-size:19px}
+.st-contratado{background:var(--ok)!important;color:#fff!important}.st-descartado{text-decoration:line-through;opacity:.7}
+.status{font-size:13px;color:var(--mute);margin-top:24px}
+table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right}
+@media(max-width:600px){
+ nav{position:fixed;bottom:0;left:0;right:0;margin:0;background:var(--wine);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10;justify-content:space-around}
+ nav button{border-radius:12px;flex:1;padding:10px 2px;font-size:14px}
+ .f,.f fieldset{grid-template-columns:minmax(0,1fr)}
+ .cat .hd{grid-template-columns:minmax(0,1fr) 120px}.cat .hd .act{text-align:left;font-size:14px}.cat .hd .tgl{justify-self:end}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:12px 14px}.stat b{font-size:26px}
+ header{padding-bottom:22px}
+}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .5s ease}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div><h1>Luis <i>&amp;</i> Erika</h1><div class="when" id="when">Elige la fecha de la boda en Resumen</div></div>
+  <button class="btn ghost small" id="shareBtn" style="color:#fbeff3;border-color:rgba(255,255,255,.4)">Compartir acceso</button>
+ </div>
+ <nav role="tablist">
+  <button role="tab" data-t="resumen" aria-selected="true">Resumen</button>
+  <button role="tab" data-t="invitados" aria-selected="false">Invitados</button>
+  <button role="tab" data-t="proveedores" aria-selected="false">Proveedores</button>
+  <button role="tab" data-t="presupuesto" aria-selected="false">Presupuesto</button>
+ </nav>
+</header>
+<main>
+ <section id="resumen">
+  <div class="f" style="margin-bottom:8px">
+   <div><label for="sDate">Fecha de la boda</label><input type="date" id="sDate"></div>
+   <div><label for="sCur">Moneda</label><select id="sCur"><option>USD</option><option>EUR</option><option>MXN</option><option>COP</option><option>DOP</option><option>ARS</option><option>CLP</option><option>PEN</option><option>GTQ</option></select></div>
+  </div>
+  <h2>Invitados</h2>
+  <div class="grid" id="ovGuests"></div>
+  <h2>Presupuesto</h2>
+  <div class="grid" id="ovBudget"></div>
+  <div id="ovCats" style="margin-top:16px"></div>
+ </section>
+
+ <section id="invitados" hidden>
+  <div class="row" style="justify-content:space-between">
+   <h2 style="margin:0">Lista de invitados</h2>
+   <div class="row"><button class="btn ghost small" id="copyCsv">Copiar como tabla</button><button class="btn" id="addGuest">+ Agregar invitado</button></div>
+  </div>
+  <div class="grid" id="gStats" style="margin-top:16px"></div>
+  <div class="row" style="margin-top:16px">
+   <input id="q" type="search" placeholder="Buscar por nombre, grupo o ciudad" style="flex:1 1 240px">
+   <div class="seg" id="fType">
+    <button data-v="all" aria-pressed="true">Todos</button><button data-v="travel" aria-pressed="false">Viaje y hospedaje</button><button data-v="local" aria-pressed="false">Solo asisten</button>
+   </div>
+  </div>
+  <div class="cards" id="gList"></div>
+ </section>
+
+ <section id="proveedores" hidden>
+  <div class="row" style="justify-content:space-between">
+   <h2 style="margin:0">Proveedores</h2>
+   <button class="btn" id="addVendor">+ Agregar proveedor</button>
+  </div>
+  <div class="grid" id="vStats" style="margin-top:16px"></div>
+  <p class="note">Esta es la lista de servicios que recomendamos planear. Agreguen varios proveedores por servicio para comparar cotizaciones y marquen uno como "Contratado": su precio y lo pagado pasan solos al presupuesto.</p>
+  <div class="row"><div class="seg" id="fVend"><button data-v="all" aria-pressed="true">Todos</button><button data-v="todo" aria-pressed="false">Por contratar</button><button data-v="done" aria-pressed="false">Contratados</button></div></div>
+  <div id="vList"></div>
+ </section>
+
+ <section id="presupuesto" hidden>
+  <div class="row" style="justify-content:space-between">
+   <h2 style="margin:0">Presupuesto</h2>
+   <button class="btn" id="addItem">+ Agregar gasto</button>
+  </div>
+  <div class="f" style="margin-top:16px">
+   <div><label for="sTotal">Presupuesto total</label><input id="sTotal" type="number" min="0" step="100" inputmode="decimal" placeholder="Ej. 40000"></div>
+   <div style="align-self:end"><button class="btn ghost" id="suggest" style="width:100%">Repartir el total sugerido en categorías vacías</button></div>
+  </div>
+  <div class="grid" id="bStats" style="margin-top:16px"></div>
+  <p class="note">Planeado: lo que piensan gastar en cada categoría. Real: la suma de los gastos que agreguen. Los vuelos y hoteles de los invitados se suman solos a "Viaje y hospedaje de invitados".</p>
+  <div id="cats"></div>
+ </section>
+ <p class="status" id="status">Conectando…</p>
+</main>
+
+<div class="ov" id="gate" hidden><div class="sheet"><form id="gateF" class="f"><h2 class="w" style="margin:0">Bienvenidos</h2>
+ <p class="w note" style="margin:0">Escribe el código de acceso de la boda. Si te mandaron un enlace por mensaje, ábrelo y entrarás directo.</p>
+ <div class="w"><label for="gateCode">Código de acceso</label><input id="gateCode" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+ <div class="w row" style="justify-content:flex-end"><button class="btn">Entrar</button></div></form></div></div>
+<div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const CATS=[
+ ["venue","Lugar de la ceremonia y recepción",15],["catering","Banquete y bebidas",28],["photo","Fotografía y video",10],
+ ["attire","Vestido, traje y belleza",7],["flowers","Flores y decoración",8],["music","Música y entretenimiento",7],
+ ["travel","Viaje y hospedaje de invitados",0],["rings","Anillos",3],["cake","Pastel y postres",2],
+ ["stationery","Invitaciones y papelería",2],["transport","Transporte",2],["ceremony","Ceremonia y oficiante",1],
+ ["planner","Wedding planner / coordinación",4],["favors","Recuerdos y regalos",2],["honeymoon","Luna de miel",4],["other","Imprevistos",5]];
+const VK=[
+ ["lugar","Lugar de la recepción","venue","Visítenlo pronto: fija la fecha y la capacidad de invitados."],
+ ["ceremonia","Lugar de la ceremonia (iglesia o jardín)","ceremony","Reserven fecha y hora; pregunten requisitos y donativo."],
+ ["oficiante","Oficiante (sacerdote, pastor o juez)","ceremony","Confirmen documentos y pláticas o trámites previos."],
+ ["planner","Wedding planner o coordinadora del día","planner","Coordina proveedores y el horario del día."],
+ ["catering","Banquete / catering","catering","Pidan degustación y precio por persona."],
+ ["bar","Barra de bebidas y bartenders","catering","Paquete abierto, por consumo o bebidas propias con descorche."],
+ ["foto","Fotógrafo","photo","Revisen bodas completas, horas incluidas y entrega de fotos."],
+ ["video","Videógrafo","photo","Video resumen, ceremonia completa y si incluye dron."],
+ ["pastel","Pastel y mesa de postres","cake","Prueba de sabores; entrega y montaje el mismo día."],
+ ["flores","Florista","flowers","Ramo, boutonnieres, centros de mesa y arreglos de ceremonia."],
+ ["deco","Decoración y renta de mobiliario","flowers","Sillas, mantelería, vajilla, carpas y montaje."],
+ ["luz","Iluminación y sonido","music","Luces de ambiente, pista y micrófonos para la ceremonia."],
+ ["dj","DJ","music","Pidan lista de canciones y que sirva de maestro de ceremonias."],
+ ["banda","Música en vivo (banda, mariachi, cuarteto)","music","Para la ceremonia, cóctel o una sorpresa."],
+ ["photobooth","Cabina de fotos o entretenimiento extra","music","Photobooth, hora loca, fuegos fríos."],
+ ["vestido","Vestido de novia y accesorios","attire","Pidan con 6 a 9 meses de anticipación y calculen ajustes."],
+ ["traje","Traje del novio","attire","Compra o renta; incluyan pruebas de ajuste."],
+ ["belleza","Maquillaje y peinado","attire","Hagan una prueba; confirmen si van al lugar."],
+ ["anillos","Anillos y joyería","rings","Grabado y ajuste de talla toman semanas."],
+ ["invitaciones","Invitaciones y papelería","stationery","Save the date, invitaciones, menús y letreros."],
+ ["web","Página web de la boda y RSVP","stationery","Útil para invitados que viajan: fechas, hotel y transporte."],
+ ["transporte","Transporte de novios e invitados","transport","Auto para los novios y traslados hotel–evento."],
+ ["hotel","Bloque de cuartos de hotel","travel","Pidan tarifa de grupo para los invitados que vienen de fuera."],
+ ["viajes","Agencia de viajes / vuelos","travel","Ayuda a comprar vuelos de los invitados en grupo."],
+ ["recuerdos","Recuerdos y regalos","favors","Detalles para invitados, padrinos y padres."],
+ ["seguro","Seguro de evento y permisos","other","Algunos lugares exigen seguro de responsabilidad."],
+ ["otro","Otro servicio","other",""]];
+const VKN=Object.fromEntries(VK.map(v=>[v[0],v]));
+const VST=[["buscando","Buscando"],["cotizado","Cotizado"],["contratado","Contratado"],["descartado","Descartado"]];
+const CATN=Object.fromEntries(CATS.map(c=>[c[0],c[1]]));
+const S={guests:[],items:[],vendors:[],vf:"all",settings:{},filter:"all",q:"",open:{}};
+let db=null;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const fmt=n=>{try{return new Intl.NumberFormat("es-US",{style:"currency",currency:S.settings.currency||"USD",maximumFractionDigits:0}).format(n||0)}catch(e){return "$"+Math.round(n||0)}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fdate=d=>d?new Date(d+"T12:00").toLocaleDateString("es",{day:"numeric",month:"short"}):"";
+
+/* ---------- almacenamiento ---------- */
+const LS="bodaLE";
+function local(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}}
+function saveLocal(){if(db)return;try{localStorage.setItem(LS,JSON.stringify({guests:S.guests,items:S.items,vendors:S.vendors,settings:S.settings}))}catch(e){}}
+function upsert(kind,obj){
+ if(kind==="guests")decorate(obj);const arr=S[kind],i=arr.findIndex(x=>x.id===obj.id);if(i<0)arr.push(obj);else arr[i]=obj;
+ if(db)db.collection(kind).doc(obj.id).set(obj).catch(err);else saveLocal();render();
+}
+function remove(kind,id){S[kind]=S[kind].filter(x=>x.id!==id);if(db)db.collection(kind).doc(id).delete().catch(err);else saveLocal();render()}
+let setBusy=Promise.resolve();
+function saveSettings(){if(db){const copy=JSON.parse(JSON.stringify(S.settings));db.doc("settings/main").set(copy).catch(err)}else saveLocal();render()}
+function err(e){$("status").textContent=e&&e.code==="permission-denied"?"Sin permiso para guardar: revisa el código de acceso.":"No se pudo guardar: "+(e&&e.message||"error");}
+
+/* ---------- cálculos ---------- */
+const head=g=>1+num(g.plus);
+const travelCost=g=>g.type==="travel"?num(g.flightCost)+num(g.roomCost):0;
+const hired=id=>S.vendors.filter(v=>v.status==="contratado"&&vcat(v)===id);
+const vcat=v=>(VKN[v.kind]||VKN.otro)[2];
+function catActual(id){let a=S.items.filter(i=>i.cat===id).reduce((s,i)=>s+num(i.actual),0)+hired(id).reduce((s,v)=>s+num(v.quote),0);if(id==="travel")a+=S.guests.reduce((s,g)=>s+travelCost(g),0);return a}
+function catPaid(id){let a=S.items.filter(i=>i.cat===id).reduce((s,i)=>s+num(i.paid),0)+hired(id).reduce((s,v)=>s+num(v.paid),0);if(id==="travel")a+=S.guests.reduce((s,g)=>s+(g.type==="travel"?(g.flightBooked?num(g.flightCost):0)+(g.roomBooked?num(g.roomCost):0):0),0);return a}
+const planned=id=>num((S.settings.planned||{})[id]);
+
+/* ---------- render ---------- */
+function stat(label,big,sub){return `<div class="stat"><small>${label}</small><b class="money">${big}</b>${sub?`<span>${sub}</span>`:""}</div>`}
+function render(){
+ const st=S.settings;
+ $("sDate").value=st.date||"";$("sCur").value=st.currency||"USD";if(document.activeElement!==$("sTotal"))$("sTotal").value=st.total||"";
+ if(st.date){const d=Math.ceil((new Date(st.date+"T12:00")-new Date())/864e5);
+  $("when").innerHTML=`${esc(new Date(st.date+"T12:00").toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))} · <b>${d>0?d+" días":d===0?"¡Hoy!":"¡Casados!"}</b>`}
+ const G=S.guests,T=G.filter(g=>g.type==="travel"),people=G.reduce((s,g)=>s+head(g),0);
+ const yes=G.filter(g=>g.rsvp==="si").reduce((s,g)=>s+head(g),0),tp=T.reduce((s,g)=>s+head(g),0);
+ const tc=G.reduce((s,g)=>s+travelCost(g),0),fb=T.filter(g=>g.flightBooked).length,rb=T.filter(g=>g.roomBooked).length;
+ const guestStats=stat("Personas en total",people,`${G.length} invitaciones`)+stat("Confirmados",yes,`de ${people}`)+stat("Con viaje y hospedaje",tp,`vuelos ${fb}/${T.length} · cuartos ${rb}/${T.length}`)+stat("Costo de viajes",fmt(tc),"vuelos + hotel");
+ $("ovGuests").innerHTML=guestStats;$("gStats").innerHTML=guestStats;
+ const P=CATS.reduce((s,c)=>s+planned(c[0]),0),A=CATS.reduce((s,c)=>s+catActual(c[0]),0),PD=CATS.reduce((s,c)=>s+catPaid(c[0]),0),tot=num(st.total);
+ const bs=stat("Presupuesto total",fmt(tot),tot?`${fmt(tot-P)} sin asignar`:"escríbelo en Presupuesto")+stat("Planeado",fmt(P),"suma de categorías")+stat("Gastado (real)",fmt(A),tot?`${Math.round(A/tot*100)}% del total`:"")+stat("Pagado",fmt(PD),`${fmt(A-PD)} por pagar`);
+ $("ovBudget").innerHTML=bs;$("bStats").innerHTML=bs;
+ const top=CATS.filter(c=>planned(c[0])||catActual(c[0])).sort((a,b)=>catActual(b[0])-catActual(a[0])).slice(0,6);
+ $("ovCats").innerHTML=top.length?top.map(c=>barRow(c)).join(""):`<div class="empty">Aún no hay montos. Ve a Presupuesto, escribe el total y reparte por categoría.</div>`;
+ renderGuests();renderCats();renderVendors();
+}
+function renderVendors(){
+ const kinds=VK.filter(k=>k[0]!=="otro"),V=S.vendors;
+ const done=kinds.filter(k=>V.some(v=>v.kind===k[0]&&v.status==="contratado")).length;
+ const H=V.filter(v=>v.status==="contratado"),cost=H.reduce((s,v)=>s+num(v.quote),0),pd=H.reduce((s,v)=>s+num(v.paid),0);
+ const next=V.filter(v=>v.next&&v.status!=="descartado").sort((a,b)=>a.next.localeCompare(b.next))[0];
+ $("vStats").innerHTML=stat("Servicios contratados",`${done} / ${kinds.length}`,`${V.length} proveedores anotados`)+stat("Costo contratado",fmt(cost),`${fmt(pd)} pagado`)+stat("Por pagar",fmt(cost-pd),"a proveedores contratados")+stat("Próxima cita o pago",next?esc(fdate(next.next)):"—",next?esc(next.name):"sin fechas");
+ const list=VK.filter(k=>{const has=V.some(v=>v.kind===k[0]&&v.status==="contratado");if(k[0]==="otro"&&!V.some(v=>v.kind==="otro"))return false;return S.vf==="all"||(S.vf==="done"?has:!has)});
+ const SL=Object.fromEntries(VST);
+ $("vList").innerHTML=list.length?list.map(k=>{const vs=V.filter(v=>(v.kind||"otro")===k[0]).sort((a,b)=>(a.status==="contratado"?-1:0)-(b.status==="contratado"?-1:0));
+  return `<div class="vk"><div class="hd"><div><h3>${esc(k[1])}</h3>${k[3]?`<div class="why">${esc(k[3])}</div>`:""}</div><button class="btn ghost small" data-addv="${k[0]}">+ Agregar</button></div>
+  ${vs.length?`<div class="vs">${vs.map(v=>`<button class="g ${v.status==="descartado"?"st-descartado":""}" data-v="${esc(v.id)}"><h3><span>${esc(v.name)}</span><span class="money" style="font-size:17px">${num(v.quote)?fmt(num(v.quote)):""}</span></h3>
+   <span class="tag st-${esc(v.status)}">${esc(SL[v.status]||"Buscando")}</span>${v.contract?`<span class="tag">Contrato firmado</span>`:""}${v.next?`<span class="tag">${esc(fdate(v.next))}</span>`:""}
+   ${v.contact||v.phone?`<div class="meta">${esc([v.contact,v.phone].filter(Boolean).join(" · "))}</div>`:""}</button>`).join("")}</div>`:""}</div>`}).join(""):`<div class="empty">Nada en esta vista.</div>`;
+}
+function barRow(c){const p=planned(c[0]),a=catActual(c[0]),w=p?Math.min(100,a/p*100):(a?100:0);
+ return `<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span>${esc(c[1])}</span><span class="money">${fmt(a)} / ${fmt(p)}</span></div><div class="bar"><i class="${a>p&&p?"over":""}" style="width:${w}%"></i></div></div>`}
+function renderGuests(){
+ const q=S.q.toLowerCase();
+ const list=S.guests.filter(g=>(S.filter==="all"||g.type===S.filter)&&(!q||[g.name,g.group,g.from,g.hotel].join(" ").toLowerCase().includes(q))).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+ if(!S.guests.length){$("gList").innerHTML=`<div class="empty" style="grid-column:1/-1">Todavía no hay invitados. Toca "Agregar invitado" y marca si necesita vuelo y cuarto o si solo asiste.</div>`;return}
+ if(!list.length){$("gList").innerHTML=`<div class="empty" style="grid-column:1/-1">Nadie coincide con la búsqueda.</div>`;return}
+ const R={si:["Confirmado","yes"],no:["No asiste","no"],pend:["Pendiente",""]};
+ $("gList").innerHTML=list.map(g=>{const r=R[g.rsvp||"pend"]||R.pend;let t="";
+  if(g.type==="travel"){t=`<div class="meta">Vuelo: ${esc(g.from||"Origen sin definir")}${g.arrive?" · llega "+esc(fdate(g.arrive)):""} · ${g.flightBooked?"vuelo comprado":"vuelo pendiente"}<br>Hotel: ${esc(g.hotel||"Hotel sin definir")}${g.nights()?` · ${g.nights()} noches`:""} · ${g.roomBooked?"cuarto reservado":"cuarto pendiente"}</div><div class="meta money">Costo: ${fmt(travelCost(g))}</div>`}
+  return `<button class="g" data-id="${esc(g.id)}"><h3><span>${esc(g.name)}${num(g.plus)?` <small>+${esc(num(g.plus))}</small>`:""}</span></h3>
+  <span class="tag ${g.type==="travel"?"tr":""}">${g.type==="travel"?"Viaje y hospedaje":"Solo asiste"}</span><span class="tag ${r[1]}">${r[0]}</span>${g.side?`<span class="tag">${esc(g.side)}</span>`:""}${g.group?`<span class="tag">${esc(g.group)}</span>`:""}${t}</button>`}).join("");
+}
+function renderCats(){
+ $("cats").innerHTML=CATS.map(c=>{const id=c[0],p=planned(id),a=catActual(id),w=p?Math.min(100,a/p*100):(a?100:0),its=S.items.filter(i=>i.cat===id),open=S.open[id];
+  const auto=id==="travel"?S.guests.filter(g=>g.type==="travel"):[];
+  return `<div class="cat"><div class="hd"><h3>${esc(c[1])}</h3>
+   <input type="number" min="0" step="50" inputmode="decimal" aria-label="Planeado para ${esc(c[1])}" data-plan="${id}" value="${p||""}" placeholder="Planeado">
+   <div class="act money">Real ${fmt(a)}</div><button class="tgl" data-open="${id}" aria-expanded="${!!open}" aria-label="Ver gastos">${open?"−":"+"}</button></div>
+   <div class="bar"><i class="${a>p&&p?"over":""}" style="width:${w}%"></i></div>
+   ${open?`<ul class="items">${its.map(i=>`<li data-item="${esc(i.id)}"><span>${esc(i.name)}${i.vendor?` <span class="note">· ${esc(i.vendor)}</span>`:""}${i.due?` <span class="note">· vence ${esc(fdate(i.due))}</span>`:""}</span><span class="money">${fmt(num(i.actual))} <span class="note">(pagado ${fmt(num(i.paid))})</span></span></li>`).join("")}
+    ${hired(id).map(v=>`<li data-vend="${esc(v.id)}"><span>${esc(v.name)} <span class="note">· proveedor contratado</span></span><span class="money">${fmt(num(v.quote))} <span class="note">(pagado ${fmt(num(v.paid))})</span></span></li>`).join("")}
+    ${auto.length?`<li style="cursor:default"><span>Vuelos y cuartos de ${auto.length} invitados <span class="note">· se calcula desde Invitados</span></span><span class="money">${fmt(auto.reduce((s,g)=>s+travelCost(g),0))}</span></li>`:""}
+    ${!its.length&&!auto.length&&!hired(id).length?`<li style="cursor:default" class="note">Sin gastos todavía.</li>`:""}</ul>
+    <button class="btn ghost small" data-additem="${id}" style="margin-top:8px">+ Gasto en esta categoría</button>`:""}</div>`}).join("");
+}
+
+/* ---------- formularios ---------- */
+function openSheet(html){$("sheet").innerHTML=html;$("ov").hidden=false;const f=$("sheet").querySelector("input,select");if(f)f.focus()}
+function closeSheet(){$("ov").hidden=true;$("sheet").innerHTML=""}
+const fld=(k,label,v,type="text",extra="")=>`<div ${extra}><label for="f_${k}">${label}</label><input id="f_${k}" name="${k}" type="${type}" value="${esc(v??"")}" ${type==="number"?'min="0" step="1" inputmode="decimal"':""}></div>`;
+const sel=(k,label,v,opts)=>`<div><label for="f_${k}">${label}</label><select id="f_${k}" name="${k}">${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===v?"selected":""}>${esc(o[1])}</option>`).join("")}</select></div>`;
+const chk=(k,label,v)=>`<label class="chk"><input type="checkbox" name="${k}" ${v?"checked":""}> ${label}</label>`;
+function guestForm(g){
+ g=g||{id:uid(),type:"local",rsvp:"pend",plus:0};const isNew=!S.guests.some(x=>x.id===g.id);
+ openSheet(`<form id="gf" class="f"><h2 class="w" style="margin:0 0 4px">${isNew?"Nuevo invitado":"Editar invitado"}</h2>
+ ${fld("name","Nombre",g.name,"text",'class="w"')}
+ <div class="w"><div class="seg" id="typeSeg"><button type="button" data-v="travel" aria-pressed="${g.type==="travel"}">Necesita vuelo y cuarto</button><button type="button" data-v="local" aria-pressed="${g.type!=="travel"}">Solo asiste</button></div></div>
+ ${sel("side","De parte de",g.side||"",[["","—"],["Luis","Luis"],["Erika","Erika"],["Ambos","Ambos"]])}
+ ${fld("group","Grupo (familia, amigos…)",g.group)}
+ ${sel("rsvp","Confirmación",g.rsvp||"pend",[["pend","Pendiente"],["si","Confirmado"],["no","No asiste"]])}
+ ${fld("plus","Acompañantes extra",g.plus,"number")}
+ ${fld("phone","Teléfono",g.phone,"tel")}${fld("email","Correo",g.email,"email")}
+ <fieldset id="trv" ${g.type==="travel"?"":"hidden"}><legend>Vuelo</legend>
+  ${fld("from","Ciudad de origen",g.from)}${fld("airline","Aerolínea",g.airline)}
+  ${fld("arrive","Fecha de llegada",g.arrive,"date")}${fld("flightIn","Vuelo de llegada (número)",g.flightIn)}
+  ${fld("depart","Fecha de regreso",g.depart,"date")}${fld("flightOut","Vuelo de regreso (número)",g.flightOut)}
+  ${fld("conf","Código de reserva",g.conf)}${fld("flightCost","Costo del boleto (total)",g.flightCost,"number")}
+  ${chk("flightBooked","Boleto comprado",g.flightBooked)}</fieldset>
+ <fieldset id="trv2" ${g.type==="travel"?"":"hidden"}><legend>Hospedaje</legend>
+  ${fld("hotel","Hotel",g.hotel)}${fld("roomType","Tipo de cuarto",g.roomType)}
+  ${fld("checkIn","Entrada",g.checkIn,"date")}${fld("checkOut","Salida",g.checkOut,"date")}
+  ${fld("roomWith","Comparte cuarto con",g.roomWith)}${fld("roomCost","Costo del cuarto (total de la estadía)",g.roomCost,"number")}
+  ${chk("roomBooked","Cuarto reservado",g.roomBooked)}</fieldset>
+ <div class="w"><label for="f_notes">Notas</label><textarea id="f_notes" name="notes">${esc(g.notes)}</textarea></div>
+ <div class="w row" style="justify-content:space-between"><div>${isNew?"":`<button type="button" class="btn danger" id="del">Eliminar</button>`}</div>
+ <div class="row"><button type="button" class="btn ghost" id="cancel">Cancelar</button><button class="btn">Guardar</button></div></div></form>`);
+ let type=g.type;
+ $("typeSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;type=b.dataset.v;for(const x of $("typeSeg").children)x.setAttribute("aria-pressed",x===b);$("trv").hidden=$("trv2").hidden=type!=="travel"};
+ wireDel(()=>remove("guests",g.id),`¿Eliminar a ${g.name}?`);
+ $("gf").onsubmit=e=>{e.preventDefault();const o=formObj(e.target);if(!o.name.trim()){$("f_name").focus();return}
+  const out={id:g.id,type,...o,plus:num(o.plus),flightCost:num(o.flightCost),roomCost:num(o.roomCost)};upsert("guests",out);closeSheet()};
+}
+function itemForm(it,cat){
+ it=it||{id:uid(),cat:cat||"venue"};const isNew=!S.items.some(x=>x.id===it.id);
+ openSheet(`<form id="itf" class="f"><h2 class="w" style="margin:0 0 4px">${isNew?"Nuevo gasto":"Editar gasto"}</h2>
+ <div class="w"><label for="f_cat">Categoría</label><select id="f_cat" name="cat">${CATS.map(c=>`<option value="${c[0]}" ${c[0]===it.cat?"selected":""}>${esc(c[1])}</option>`).join("")}</select></div>
+ ${fld("name","Concepto",it.name,"text",'class="w"')}${fld("vendor","Proveedor",it.vendor)}${fld("due","Fecha de pago",it.due,"date")}
+ ${fld("actual","Costo (real o cotizado)",it.actual,"number")}${fld("paid","Pagado hasta ahora",it.paid,"number")}
+ <div class="w"><label for="f_notes">Notas</label><textarea id="f_notes" name="notes">${esc(it.notes)}</textarea></div>
+ <div class="w row" style="justify-content:space-between"><div>${isNew?"":`<button type="button" class="btn danger" id="del">Eliminar</button>`}</div>
+ <div class="row"><button type="button" class="btn ghost" id="cancel">Cancelar</button><button class="btn">Guardar</button></div></div></form>`);
+ wireDel(()=>remove("items",it.id),`¿Eliminar "${it.name}"?`);
+ $("itf").onsubmit=e=>{e.preventDefault();const o=formObj(e.target);if(!o.name.trim()){$("f_name").focus();return}
+  upsert("items",{id:it.id,...o,actual:num(o.actual),paid:num(o.paid)});S.open[o.cat]=true;closeSheet();render()};
+}
+function vendorForm(v,kind){
+ v=v||{id:uid(),kind:kind||"foto",status:"buscando"};const isNew=!S.vendors.some(x=>x.id===v.id);
+ openSheet(`<form id="vf" class="f"><h2 class="w" style="margin:0 0 4px">${isNew?"Nuevo proveedor":"Editar proveedor"}</h2>
+ <div class="w"><label for="f_kind">Servicio</label><select id="f_kind" name="kind">${VK.map(k=>`<option value="${k[0]}" ${k[0]===v.kind?"selected":""}>${esc(k[1])}</option>`).join("")}</select></div>
+ ${fld("name","Nombre del proveedor o empresa",v.name,"text",'class="w"')}
+ ${sel("status","Estado",v.status||"buscando",VST)}${fld("next","Próxima cita o pago",v.next,"date")}
+ ${fld("contact","Persona de contacto",v.contact)}${fld("phone","Teléfono",v.phone,"tel")}
+ ${fld("email","Correo",v.email,"email")}${fld("web","Página web o Instagram",v.web)}
+ ${fld("quote","Precio cotizado (total)",v.quote,"number")}${fld("paid","Pagado hasta ahora",v.paid,"number")}
+ ${fld("deposit","Anticipo requerido",v.deposit,"number")}<div style="align-self:end">${chk("contract","Contrato firmado",v.contract)}</div>
+ <div class="w"><label for="f_notes">Qué incluye, notas</label><textarea id="f_notes" name="notes">${esc(v.notes)}</textarea></div>
+ <div class="w row" style="justify-content:space-between"><div>${isNew?"":`<button type="button" class="btn danger" id="del">Eliminar</button>`}</div>
+ <div class="row"><button type="button" class="btn ghost" id="cancel">Cancelar</button><button class="btn">Guardar</button></div></div></form>`);
+ wireDel(()=>remove("vendors",v.id));
+ $("vf").onsubmit=e=>{e.preventDefault();const o=formObj(e.target);if(!o.name.trim()){$("f_name").focus();return}
+  upsert("vendors",{id:v.id,...o,quote:num(o.quote),paid:num(o.paid),deposit:num(o.deposit)});closeSheet()};
+}
+function formObj(f){const o={};for(const el of f.elements){if(!el.name)continue;o[el.name]=el.type==="checkbox"?el.checked:el.value}return o}
+function wireDel(fn,msg){$("cancel").onclick=closeSheet;const d=$("del");if(!d)return;
+ d.onclick=()=>{if(d.dataset.sure){fn();closeSheet()}else{d.dataset.sure=1;d.textContent="Toca otra vez para eliminar";}}}
+
+/* ---------- eventos ---------- */
+function tab(t){for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-selected",b.dataset.t===t);for(const s of document.querySelectorAll("main>section"))s.hidden=s.id!==t;try{localStorage.setItem(LS+"tab",t)}catch(e){}}
+document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b){tab(b.dataset.t);scrollTo(0,0)}};
+$("addGuest").onclick=()=>guestForm();
+$("addItem").onclick=()=>itemForm();
+$("addVendor").onclick=()=>vendorForm();
+$("vList").onclick=e=>{const a=e.target.closest("[data-addv]");if(a){vendorForm(null,a.dataset.addv);return}const c=e.target.closest("[data-v]");if(c)vendorForm(S.vendors.find(v=>v.id===c.dataset.v))};
+$("fVend").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.vf=b.dataset.v;for(const x of $("fVend").children)x.setAttribute("aria-pressed",x===b);renderVendors()};
+$("gList").onclick=e=>{const c=e.target.closest(".g");if(c)guestForm(S.guests.find(g=>g.id===c.dataset.id))};
+$("q").oninput=e=>{S.q=e.target.value;renderGuests()};
+$("fType").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.filter=b.dataset.v;for(const x of $("fType").children)x.setAttribute("aria-pressed",x===b);renderGuests()};
+$("cats").onclick=e=>{const o=e.target.closest("[data-open]");if(o){S.open[o.dataset.open]=!S.open[o.dataset.open];renderCats();return}
+ const a=e.target.closest("[data-additem]");if(a){itemForm(null,a.dataset.additem);return}
+ const vv=e.target.closest("[data-vend]");if(vv){vendorForm(S.vendors.find(v=>v.id===vv.dataset.vend));return}
+ const li=e.target.closest("[data-item]");if(li)itemForm(S.items.find(i=>i.id===li.dataset.item))};
+$("cats").onchange=e=>{const k=e.target.dataset.plan;if(!k)return;S.settings.planned={...(S.settings.planned||{}),[k]:num(e.target.value)};saveSettings()};
+$("sTotal").onchange=e=>{S.settings.total=num(e.target.value);saveSettings()};
+$("sDate").onchange=e=>{S.settings.date=e.target.value;saveSettings()};
+$("sCur").onchange=e=>{S.settings.currency=e.target.value;saveSettings()};
+$("suggest").onclick=()=>{const t=num(S.settings.total);if(!t){$("sTotal").focus();return}const p={...(S.settings.planned||{})};
+ for(const c of CATS)if(!p[c[0]]&&c[2])p[c[0]]=Math.round(t*c[2]/100/50)*50;S.settings.planned=p;saveSettings()};
+$("copyCsv").onclick=async()=>{const cols=["name","type","side","group","rsvp","plus","phone","email","from","airline","arrive","flightIn","depart","flightOut","flightCost","flightBooked","hotel","roomType","checkIn","checkOut","roomWith","roomCost","roomBooked","notes"];
+ const hd=["Nombre","Tipo","De parte de","Grupo","Confirmación","Acompañantes","Teléfono","Correo","Origen","Aerolínea","Llegada","Vuelo llegada","Regreso","Vuelo regreso","Costo vuelo","Boleto comprado","Hotel","Cuarto","Entrada","Salida","Comparte con","Costo cuarto","Cuarto reservado","Notas"];
+ const txt=[hd.join("\t"),...S.guests.map(g=>cols.map(c=>String(c==="type"?(g.type==="travel"?"Viaje y hospedaje":"Solo asiste"):(g[c]??"")).replace(/[\t\n]/g," ")).join("\t"))].join("\n");
+ try{await navigator.clipboard.writeText(txt);$("copyCsv").textContent="¡Copiado! Pégalo en Excel o Sheets"}catch(e){$("copyCsv").textContent="No se pudo copiar"}
+ setTimeout(()=>$("copyCsv").textContent="Copiar como tabla",3000)};
+$("ov").onclick=e=>{if(e.target===$("ov"))closeSheet()};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").hidden)closeSheet()});
+
+/* noches calculadas */
+function decorate(g){Object.defineProperty(g,"nights",{value:()=>{if(!g.checkIn||!g.checkOut)return 0;const n=Math.round((new Date(g.checkOut)-new Date(g.checkIn))/864e5);return n>0?n:0},enumerable:false});return g}
+
+/* ---------- inicio ---------- */
+try{tab(localStorage.getItem(LS+"tab")||"resumen")}catch(e){}
+function getCode(){
+ const m=location.hash.match(/c=([A-Za-z0-9_-]{8,})/);
+ if(m){try{localStorage.setItem(LS+"code",m[1])}catch(e){}return m[1]}
+ try{return localStorage.getItem(LS+"code")}catch(e){return null}
+}
+let CODE=getCode();
+const shareLink=()=>location.origin+location.pathname+"#c="+CODE;
+$("shareBtn").onclick=()=>{openSheet(`<div class="f"><h2 class="w" style="margin:0">Compartir acceso</h2>
+ <p class="w note" style="margin:0">Mándale este enlace por mensaje de texto a quien quieras que use la app. No necesita crear ninguna cuenta. Cualquiera con el enlace puede ver y editar todo, así que compártelo solo con quien ayude a planear.</p>
+ <div class="w"><input id="shareL" readonly value="${esc(shareLink())}"></div>
+ <div class="w row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="cancel">Cerrar</button><button type="button" class="btn" id="copyL">Copiar enlace</button></div></div>`);
+ $("cancel").onclick=closeSheet;
+ $("copyL").onclick=async()=>{try{await navigator.clipboard.writeText(shareLink());$("copyL").textContent="¡Copiado!"}catch(e){$("shareL").select();$("copyL").textContent="Selecciona y copia"}};
+ if(navigator.share){const b=document.createElement("button");b.type="button";b.className="btn ghost";b.textContent="Enviar…";b.onclick=()=>navigator.share({title:"Boda Luis y Erika",url:shareLink()}).catch(()=>{});$("copyL").before(b)}};
+function start(){
+ const cfg=window.FIREBASE_CONFIG;
+ if(!window.firebase||!cfg||!cfg.apiKey){$("status").textContent="No se pudo conectar con la base de datos.";return}
+ firebase.initializeApp(cfg);
+ const fs=firebase.firestore();
+ try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+ const base=fs.collection("bodas").doc(CODE);
+ $("status").textContent="Conectando…";
+ firebase.auth().signInAnonymously().then(()=>{
+  db={collection:n=>base.collection(n),doc:p=>{const [c,d]=p.split("/");return base.collection(c).doc(d)}};
+  let loaded=new Set();const timer=setTimeout(()=>{$("status").textContent="Los datos aún no cargan; puede que la conexión esté lenta."},10000);
+  const done=(k,snap)=>{if(!snap.metadata.fromCache){loaded.add(k);if(loaded.size>=4){clearTimeout(timer);$("status").textContent="Guardado en la nube: todos ven los mismos datos al instante."}}};
+  const fail=e=>{clearTimeout(timer);$("status").textContent=e&&e.code==="permission-denied"?"Código de acceso no válido.":"Error al cargar datos ("+(e&&e.code||"")+")."};
+  db.collection("guests").onSnapshot({includeMetadataChanges:true},s=>{S.guests=s.docs.map(x=>decorate({...x.data(),id:x.id}));render();done("g",s)},fail);
+  db.collection("items").onSnapshot({includeMetadataChanges:true},s=>{S.items=s.docs.map(x=>({...x.data(),id:x.id}));render();done("i",s)},fail);
+  db.collection("vendors").onSnapshot({includeMetadataChanges:true},s=>{S.vendors=s.docs.map(x=>({...x.data(),id:x.id}));render();done("v",s)},fail);
+  db.doc("settings/main").onSnapshot({includeMetadataChanges:true},s=>{S.settings=s.exists?JSON.parse(JSON.stringify(s.data())):{};render();done("s",s)},fail);
+ }).catch(e=>{$("status").textContent="No se pudo iniciar sesión ("+(e&&e.code||"")+"). ¿Está activado el acceso anónimo en Firebase?"});
+}
+render();
+if(CODE)start();
+else{$("gate").hidden=false;$("status").textContent="Falta el código de acceso.";
+ $("gateF").onsubmit=e=>{e.preventDefault();const v=$("gateCode").value.trim().replace(/^.*#c=/,"");if(!/^[A-Za-z0-9_-]{8,}$/.test(v)){$("gateCode").focus();return}
+  CODE=v;try{localStorage.setItem(LS+"code",v)}catch(e){}$("gate").hidden=true;start()}}
+}
+</script>
+</body>
+</html>
