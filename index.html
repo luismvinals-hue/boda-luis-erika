@@ -79,7 +79,11 @@ textarea{min-height:70px}
 .tgl{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-size:18px}
 .ov{position:fixed;inset:0;background:rgba(20,8,14,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .ov[hidden]{display:none}
-.sheet{background:var(--bg);width:min(680px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px max(4vw,18px) 28px}
+.sheet{background:var(--bg);width:min(680px,100%);max-height:92vh;max-height:calc(100dvh - 12px - env(safe-area-inset-top));overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:20px 20px 0 0;padding:0 max(4vw,18px) calc(28px + env(safe-area-inset-bottom))}
+.sheetbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);margin:0 calc(-1 * max(4vw,18px)) 12px;padding:10px max(4vw,18px);border-bottom:1px solid var(--line)}
+.sheetbar button{min-height:44px;border:0;background:none;color:var(--wine);font:600 17px Jost,sans-serif;cursor:pointer;padding:0 6px}
+.sheetbar .x{width:44px;height:44px;border-radius:50%;background:var(--blush);color:var(--ink);font-size:24px;line-height:1}
+:root[data-theme=dark] .sheetbar button:not(.x){color:var(--gold)}
 @media(min-width:700px){.ov{align-items:center}.sheet{border-radius:20px}}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .f label{display:block;font-size:14px;color:var(--mute)}.f .w{grid-column:1/-1}
@@ -172,7 +176,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
   <div id="cats"></div>
  </section>
  <p class="status" id="status">Conectando…</p>
- <p class="status" style="margin-top:4px">Versión 8 · 28 nov</p>
+ <p class="status" style="margin-top:4px">Versión 9 · 28 nov</p>
 </main>
 
 <div class="ov" id="gate" hidden><div class="sheet"><form id="gateF" class="f"><h2 class="w" style="margin:0">Bienvenidos</h2>
@@ -269,9 +273,8 @@ const GRP={
 function openGroup(k){const G=GRP[k];if(!G)return;S.grp=k;S.inGroup=true;
  const list=S.guests.filter(G[1]).sort((a,b)=>(a.name||"").localeCompare(b.name||""));const ppl=list.reduce((s,g)=>s+head(g),0);
  const cost=list.reduce((s,g)=>s+travelCost(g),0);
- openSheet(`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">${esc(G[0])}</h2><p class="note" style="margin:4px 0 0">${list.length} invitaciones · ${ppl} personas${cost?` · <span class="money">${fmt(cost)}</span> en viajes`:""}</p></div><button type="button" class="tgl" id="cancel" aria-label="Cerrar">×</button></div>
+ openSheet(`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">${esc(G[0])}</h2><p class="note" style="margin:4px 0 0">${list.length} invitaciones · ${ppl} personas${cost?` · <span class="money">${fmt(cost)}</span> en viajes`:""}</p></div></div>
  <div class="cards" id="grpList">${list.length?list.map(cardHtml).join(""):`<div class="empty" style="grid-column:1/-1">No hay nadie en este grupo.</div>`}</div>`);
- $("cancel").onclick=closeSheet;
  $("grpList").onclick=e=>{const pc=e.target.closest("[data-comp]");if(pc){S.showComp[pc.dataset.comp]=!S.showComp[pc.dataset.comp];const sc=$("sheet").scrollTop;openGroup(k);$("sheet").scrollTop=sc;return}const c=e.target.closest(".g");if(!c)return;S.inGroup=false;guestForm(S.guests.find(g=>g.id===c.dataset.id))};}
 function render(){
  const st=S.settings;
@@ -340,7 +343,7 @@ function renderCats(){
 }
 
 /* ---------- formularios ---------- */
-function openSheet(html){$("sheet").innerHTML=html;$("ov").hidden=false;const f=$("sheet").querySelector("input,select");if(f)f.focus()}
+function openSheet(html){$("sheet").innerHTML=`<div class="sheetbar"><button type="button" id="sheetBack">‹ Volver</button><button type="button" class="x" id="sheetX" aria-label="Cerrar">×</button></div>`+html;$("ov").hidden=false;$("sheetBack").onclick=closeSheet;$("sheetX").onclick=closeSheet;$("sheet").scrollTop=0;if(matchMedia("(hover:hover) and (pointer:fine)").matches){const f=$("sheet").querySelector("input,select");if(f)f.focus()}}
 function closeSheet(){if(S.grp&&!S.inGroup){openGroup(S.grp);return}S.grp=null;S.inGroup=false;$("ov").hidden=true;$("sheet").innerHTML=""}
 const fld=(k,label,v,type="text",extra="")=>`<div ${extra}><label for="f_${k}">${label}</label><input id="f_${k}" name="${k}" type="${type}" value="${esc(v??"")}" ${type==="number"?'min="0" step="1" inputmode="decimal"':""}></div>`;
 const sel=(k,label,v,opts)=>`<div><label for="f_${k}">${label}</label><select id="f_${k}" name="${k}">${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===v?"selected":""}>${esc(o[1])}</option>`).join("")}</select></div>`;
@@ -451,7 +454,7 @@ function decorate(g){Object.defineProperty(g,"nights",{value:()=>{if(!g.checkIn|
 
 /* ---------- inicio ---------- */
 /* buscar versión nueva (evita que el teléfono se quede con una copia vieja) */
-const APPV="2026-11-28h";
+const APPV="2026-11-28i";
 fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV="([^"]+)"/);
  if(m&&m[1]!==APPV){let k="";try{k=sessionStorage.getItem(LS+"rv")}catch(e){}if(k!==m[1]){try{sessionStorage.setItem(LS+"rv",m[1])}catch(e){}location.reload()}}}).catch(()=>{});
 try{tab(localStorage.getItem(LS+"tab")||"resumen")}catch(e){}
