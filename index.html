@@ -61,6 +61,8 @@ textarea{min-height:70px}
 .g:hover{border-color:var(--gold)}
 .g.ok{background:light-dark(#e3f4e8,#173026);border-color:light-dark(#9fd3b0,#2f6b4f)}.g.ok .tag{background:#ffffff}.g.ok .tag.tr{background:#a9823a;color:#fff}:root[data-theme=dark] .g.ok .tag{background:#1f1218}
 .g h3{font-size:22px;display:flex;justify-content:space-between;gap:8px}
+.plus{display:inline-block;font:500 15px Jost,sans-serif;padding:2px 10px;border-radius:999px;border:1px solid var(--wine);color:var(--wine);vertical-align:middle;cursor:pointer;white-space:nowrap}
+.comp{font-size:15px;margin:6px 0 2px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.7);color:#2a1620}.comp i{color:#77606b}
 .tag{display:inline-block;font:500 13px Jost,sans-serif;padding:2px 10px;border-radius:999px;background:var(--blush);color:var(--ink);white-space:nowrap;margin:4px 4px 0 0}
 .tag.tr,.g .tag.tr,.g.ok .tag.tr{background:#a9823a;color:#fff;-webkit-text-fill-color:#fff}.tag.yes{color:var(--ok)}.tag.no{color:var(--bad)}
 .meta{font-size:14px;color:var(--mute);margin-top:6px}
@@ -170,7 +172,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
   <div id="cats"></div>
  </section>
  <p class="status" id="status">Conectando…</p>
- <p class="status" style="margin-top:4px">Versión 7 · 28 nov</p>
+ <p class="status" style="margin-top:4px">Versión 8 · 28 nov</p>
 </main>
 
 <div class="ov" id="gate" hidden><div class="sheet"><form id="gateF" class="f"><h2 class="w" style="margin:0">Bienvenidos</h2>
@@ -222,7 +224,7 @@ const VK=[
 const VKN=Object.fromEntries(VK.map(v=>[v[0],v]));
 const VST=[["buscando","Buscando"],["cotizado","Cotizado"],["contratado","Contratado"],["descartado","Descartado"]];
 const CATN=Object.fromEntries(CATS.map(c=>[c[0],c[1]]));
-const S={guests:[],items:[],vendors:[],vf:"all",settings:{},filter:"all",q:"",open:{}};
+const S={showComp:{},guests:[],items:[],vendors:[],vf:"all",settings:{},filter:"all",q:"",open:{}};
 let db=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -270,7 +272,7 @@ function openGroup(k){const G=GRP[k];if(!G)return;S.grp=k;S.inGroup=true;
  openSheet(`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">${esc(G[0])}</h2><p class="note" style="margin:4px 0 0">${list.length} invitaciones · ${ppl} personas${cost?` · <span class="money">${fmt(cost)}</span> en viajes`:""}</p></div><button type="button" class="tgl" id="cancel" aria-label="Cerrar">×</button></div>
  <div class="cards" id="grpList">${list.length?list.map(cardHtml).join(""):`<div class="empty" style="grid-column:1/-1">No hay nadie en este grupo.</div>`}</div>`);
  $("cancel").onclick=closeSheet;
- $("grpList").onclick=e=>{const c=e.target.closest(".g");if(!c)return;S.inGroup=false;guestForm(S.guests.find(g=>g.id===c.dataset.id))};}
+ $("grpList").onclick=e=>{const pc=e.target.closest("[data-comp]");if(pc){S.showComp[pc.dataset.comp]=!S.showComp[pc.dataset.comp];const sc=$("sheet").scrollTop;openGroup(k);$("sheet").scrollTop=sc;return}const c=e.target.closest(".g");if(!c)return;S.inGroup=false;guestForm(S.guests.find(g=>g.id===c.dataset.id))};}
 function render(){
  const st=S.settings;
  $("sDate").value=st.date||"";$("sCur").value=st.currency||"USD";if(document.activeElement!==$("sTotal"))$("sTotal").value=st.total||"";
@@ -311,15 +313,17 @@ function barRow(c){const p=planned(c[0]),a=catActual(c[0]),w=p?Math.min(100,a/p*
  return `<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span>${esc(c[1])}</span><span class="money">${fmt(a)} / ${fmt(p)}</span></div><div class="bar"><i class="${a>p&&p?"over":""}" style="width:${w}%"></i></div></div>`}
 function renderGuests(){
  const q=S.q.toLowerCase();
- const list=S.guests.filter(g=>(S.filter==="all"||g.type===S.filter)&&(!q||[g.name,g.group,g.from,g.hotel].join(" ").toLowerCase().includes(q))).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+ const list=S.guests.filter(g=>(S.filter==="all"||g.type===S.filter)&&(!q||[g.name,g.group,g.from,g.hotel,...(g.companions||[])].join(" ").toLowerCase().includes(q))).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
  if(!S.guests.length){$("gList").innerHTML=`<div class="empty" style="grid-column:1/-1">Todavía no hay invitados. Toca "Agregar invitado" y marca si necesita vuelo y cuarto o si solo asiste.</div>`;return}
  if(!list.length){$("gList").innerHTML=`<div class="empty" style="grid-column:1/-1">Nadie coincide con la búsqueda.</div>`;return}
  $("gList").innerHTML=list.map(cardHtml).join("");
 }
 const RS={si:["Confirmado","yes"],no:["No asiste","no"],pend:["Pendiente",""]};
+function compHtml(g){const c=(g.companions||[]).filter(x=>x&&x.trim());const miss=num(g.plus)-c.length;
+ return `<div class="comp">Viene con: ${c.length?c.map(esc).join(", "):""}${miss>0?`${c.length?" y ":""}<i>${miss} ${miss>1?"acompañantes":"acompañante"} sin nombre</i>`:""}</div>`}
 function cardHtml(g){const r=RS[g.rsvp||"pend"]||RS.pend;let t="";
   if(g.type==="travel"){t=`<div class="meta">Vuelo: ${esc(g.from||"Origen sin definir")}${g.arrive?" · llega "+esc(fdate(g.arrive)):""} · ${g.flightBooked?"vuelo comprado":"vuelo pendiente"}<br>Hotel: ${esc(g.hotel||"Hotel sin definir")}${g.nights()?` · ${g.nights()} noches`:""} · ${g.roomBooked?"cuarto reservado":"cuarto pendiente"}</div><div class="meta money">Costo: ${fmt(travelCost(g))}</div>`}
-  return `<button class="g${g.rsvp==="si"?" ok":""}" data-id="${esc(g.id)}"><h3><span>${esc(g.name)}${num(g.plus)?` <small>+${esc(num(g.plus))}</small>`:""}</span></h3>
+  return `<button class="g${g.rsvp==="si"?" ok":""}" data-id="${esc(g.id)}"><h3><span>${esc(g.name)}${num(g.plus)?` <span class="plus" data-comp="${esc(g.id)}" role="button" aria-label="Ver acompañantes">+${esc(num(g.plus))} ›</span>`:""}</span></h3>${S.showComp[g.id]&&num(g.plus)?compHtml(g):""}
   <span class="tag ${g.type==="travel"?"tr":""}">${g.type==="travel"?"Viaje y hospedaje":"Solo asiste"}</span><span class="tag ${r[1]}">${r[0]}</span>${g.side?`<span class="tag">${esc(g.side)}</span>`:""}${g.group?`<span class="tag">${esc(g.group)}</span>`:""}${t}</button>`}
 function renderCats(){
  $("cats").innerHTML=CATS.map(c=>{const id=c[0],p=planned(id),a=catActual(id),w=p?Math.min(100,a/p*100):(a?100:0),its=S.items.filter(i=>i.cat===id),open=S.open[id];
@@ -350,6 +354,7 @@ function guestForm(g){
  ${fld("group","Grupo (familia, amigos…)",g.group)}
  ${sel("rsvp","Confirmación",g.rsvp||"pend",[["pend","Pendiente"],["si","Confirmado"],["no","No asiste"]])}
  ${fld("plus","Acompañantes extra",g.plus,"number")}
+ <div class="w" id="compBox"></div>
  ${fld("phone","Teléfono",g.phone,"tel")}${fld("email","Correo",g.email,"email")}
  <fieldset id="trv" ${g.type==="travel"?"":"hidden"}><legend>Vuelo</legend>
   ${fld("from","Ciudad de origen",g.from)}${fld("airline","Aerolínea",g.airline)}
@@ -367,9 +372,15 @@ function guestForm(g){
  <div class="row"><button type="button" class="btn ghost" id="cancel">Cancelar</button><button class="btn">Guardar</button></div></div></form>`);
  let type=g.type;
  $("typeSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;type=b.dataset.v;for(const x of $("typeSeg").children)x.setAttribute("aria-pressed",x===b);$("trv").hidden=$("trv2").hidden=type!=="travel"};
+ let comps=Array.isArray(g.companions)?g.companions.slice():[];
+ const drawComp=()=>{const n=Math.min(20,Math.max(0,Math.floor(num($("f_plus").value))));
+  for(const el of document.querySelectorAll(".compIn"))comps[+el.dataset.i]=el.value;
+  $("compBox").innerHTML=n?`<label style="font-size:14px;color:var(--mute)">Nombres de los acompañantes</label><div class="f" style="margin-top:4px">${Array.from({length:n},(_,i)=>`<input class="compIn" data-i="${i}" aria-label="Acompañante ${i+1}" placeholder="Acompañante ${i+1}" value="${esc(comps[i]||"")}">`).join("")}</div>`:""};
+ drawComp();$("f_plus").addEventListener("input",drawComp);
  wireDel(()=>remove("guests",g.id),`¿Eliminar a ${g.name}?`);
  $("gf").onsubmit=e=>{e.preventDefault();const o=formObj(e.target);if(!o.name.trim()){$("f_name").focus();return}
-  const out={id:g.id,type,...o,plus:num(o.plus),flightCost:num(o.flightCost),roomCost:num(o.roomCost)};upsert("guests",out);closeSheet()};
+  for(const el of document.querySelectorAll(".compIn"))comps[+el.dataset.i]=el.value.trim();
+  const out={id:g.id,type,...o,companions:comps.slice(0,Math.max(0,Math.floor(num(o.plus)))).map(x=>x||""),plus:num(o.plus),flightCost:num(o.flightCost),roomCost:num(o.roomCost)};upsert("guests",out);closeSheet()};
 }
 function itemForm(it,cat){
  it=it||{id:uid(),cat:cat||"venue"};const isNew=!S.items.some(x=>x.id===it.id);
@@ -414,7 +425,7 @@ $("addItem").onclick=()=>itemForm();
 $("addVendor").onclick=()=>vendorForm();
 $("vList").onclick=e=>{const a=e.target.closest("[data-addv]");if(a){vendorForm(null,a.dataset.addv);return}const c=e.target.closest("[data-v]");if(c)vendorForm(S.vendors.find(v=>v.id===c.dataset.v))};
 $("fVend").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.vf=b.dataset.v;for(const x of $("fVend").children)x.setAttribute("aria-pressed",x===b);renderVendors()};
-$("gList").onclick=e=>{const c=e.target.closest(".g");if(c)guestForm(S.guests.find(g=>g.id===c.dataset.id))};
+$("gList").onclick=e=>{const pc=e.target.closest("[data-comp]");if(pc){S.showComp[pc.dataset.comp]=!S.showComp[pc.dataset.comp];renderGuests();return}const c=e.target.closest(".g");if(c)guestForm(S.guests.find(g=>g.id===c.dataset.id))};
 $("q").oninput=e=>{S.q=e.target.value;renderGuests()};
 $("fType").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.filter=b.dataset.v;for(const x of $("fType").children)x.setAttribute("aria-pressed",x===b);renderGuests()};
 $("cats").onclick=e=>{const o=e.target.closest("[data-open]");if(o){S.open[o.dataset.open]=!S.open[o.dataset.open];renderCats();return}
@@ -427,9 +438,9 @@ $("sDate").onchange=e=>{S.settings.date=e.target.value;saveSettings()};
 $("sCur").onchange=e=>{S.settings.currency=e.target.value;saveSettings()};
 $("suggest").onclick=()=>{const t=num(S.settings.total);if(!t){$("sTotal").focus();return}const p={...(S.settings.planned||{})};
  for(const c of CATS)if(!p[c[0]]&&c[2])p[c[0]]=Math.round(t*c[2]/100/50)*50;S.settings.planned=p;saveSettings()};
-$("copyCsv").onclick=async()=>{const cols=["name","type","side","group","rsvp","plus","phone","email","from","airline","arrive","flightIn","depart","flightOut","flightCost","flightBooked","hotel","roomType","checkIn","checkOut","roomWith","roomCost","roomBooked","notes"];
- const hd=["Nombre","Tipo","De parte de","Grupo","Confirmación","Acompañantes","Teléfono","Correo","Origen","Aerolínea","Llegada","Vuelo llegada","Regreso","Vuelo regreso","Costo vuelo","Boleto comprado","Hotel","Cuarto","Entrada","Salida","Comparte con","Costo cuarto","Cuarto reservado","Notas"];
- const txt=[hd.join("\t"),...S.guests.map(g=>cols.map(c=>String(c==="type"?(g.type==="travel"?"Viaje y hospedaje":"Solo asiste"):(g[c]??"")).replace(/[\t\n]/g," ")).join("\t"))].join("\n");
+$("copyCsv").onclick=async()=>{const cols=["name","type","side","group","rsvp","plus","companions","phone","email","from","airline","arrive","flightIn","depart","flightOut","flightCost","flightBooked","hotel","roomType","checkIn","checkOut","roomWith","roomCost","roomBooked","notes"];
+ const hd=["Nombre","Tipo","De parte de","Grupo","Confirmación","Acompañantes","Nombres acompañantes","Teléfono","Correo","Origen","Aerolínea","Llegada","Vuelo llegada","Regreso","Vuelo regreso","Costo vuelo","Boleto comprado","Hotel","Cuarto","Entrada","Salida","Comparte con","Costo cuarto","Cuarto reservado","Notas"];
+ const txt=[hd.join("\t"),...S.guests.map(g=>cols.map(c=>String(c==="companions"?(g.companions||[]).filter(Boolean).join(", "):c==="type"?(g.type==="travel"?"Viaje y hospedaje":"Solo asiste"):(g[c]??"")).replace(/[\t\n]/g," ")).join("\t"))].join("\n");
  try{await navigator.clipboard.writeText(txt);$("copyCsv").textContent="¡Copiado! Pégalo en Excel o Sheets"}catch(e){$("copyCsv").textContent="No se pudo copiar"}
  setTimeout(()=>$("copyCsv").textContent="Copiar como tabla",3000)};
 $("ov").onclick=e=>{if(e.target===$("ov"))closeSheet()};
@@ -440,7 +451,7 @@ function decorate(g){Object.defineProperty(g,"nights",{value:()=>{if(!g.checkIn|
 
 /* ---------- inicio ---------- */
 /* buscar versión nueva (evita que el teléfono se quede con una copia vieja) */
-const APPV="2026-11-28g";
+const APPV="2026-11-28h";
 fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV="([^"]+)"/);
  if(m&&m[1]!==APPV){let k="";try{k=sessionStorage.getItem(LS+"rv")}catch(e){}if(k!==m[1]){try{sessionStorage.setItem(LS+"rv",m[1])}catch(e){}location.reload()}}}).catch(()=>{});
 try{tab(localStorage.getItem(LS+"tab")||"resumen")}catch(e){}
