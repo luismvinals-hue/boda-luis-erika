@@ -43,6 +43,9 @@ section[hidden]{display:none}
 .stat{background:var(--blush);border-radius:14px;padding:16px 18px}
 .stat small{display:block;color:var(--mute);font-size:14px}.stat b{display:block;font:600 clamp(28px,5vw,36px)/1.15 "Cormorant Garamond",serif;white-space:nowrap;font-variant-numeric:lining-nums}
 .stat span{font-size:14px;color:var(--mute)}
+.fx{font:400 13px Jost,sans-serif;color:var(--mute);white-space:nowrap}.stat b .fx{display:block;font-size:14px;margin-top:2px}
+.fxh{font-size:13px;color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fxsel{width:auto;min-height:36px;padding:4px 10px;font-size:14px;border-radius:999px;background:transparent;color:#fbeff3;border-color:rgba(255,255,255,.4)}.fxsel option{color:#2a1620;background:#fff}
 .stat.tap{display:block;width:100%;text-align:left;border:1px solid transparent;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .stat.tap:hover,.stat.tap:active{border-color:var(--gold)}.stat em{display:block;font-style:normal;font-size:13px;color:var(--wine);margin-top:4px;font-weight:500}
 :root[data-theme=dark] .stat em{color:var(--gold)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .stat em{color:var(--gold)}}
@@ -127,7 +130,6 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
  <section id="resumen">
   <div class="f" style="margin-bottom:8px">
    <div><label for="sDate">Fecha de la boda</label><input type="date" id="sDate"></div>
-   <div><label for="sCur">Moneda</label><select id="sCur"><option>USD</option><option>EUR</option><option>MXN</option><option>COP</option><option>DOP</option><option>ARS</option><option>CLP</option><option>PEN</option><option>GTQ</option></select></div>
   </div>
   <h2>Invitados</h2>
   <div class="grid" id="ovGuests"></div>
@@ -170,13 +172,14 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
   <div class="f" style="margin-top:16px">
    <div><label for="sTotal">Presupuesto total</label><input id="sTotal" type="number" min="0" step="100" inputmode="decimal" placeholder="Ej. 40000"></div>
    <div style="align-self:end"><button class="btn ghost" id="suggest" style="width:100%">Repartir el total sugerido en categorías vacías</button></div>
+   <div class="w"><label for="sCur">Ver montos también en</label><select id="sCur"><option value="">Solo dólares (USD)</option><option value="DOP">Peso dominicano (DOP)</option><option value="COP">Peso colombiano (COP)</option><option value="MXN">Peso mexicano (MXN)</option><option value="EUR">Euro (EUR)</option><option value="CAD">Dólar canadiense (CAD)</option><option value="GBP">Libra esterlina (GBP)</option><option value="ARS">Peso argentino (ARS)</option><option value="CLP">Peso chileno (CLP)</option><option value="PEN">Sol peruano (PEN)</option><option value="GTQ">Quetzal (GTQ)</option><option value="CRC">Colón costarricense (CRC)</option><option value="HNL">Lempira (HNL)</option><option value="BRL">Real brasileño (BRL)</option></select><div class="note" id="fxNote">Todos los montos se escriben y se guardan en dólares (USD).</div></div>
   </div>
   <div class="grid" id="bStats" style="margin-top:16px"></div>
   <p class="note">Planeado: lo que piensan gastar en cada categoría. Real: la suma de los gastos que agreguen. Los vuelos y hoteles de los invitados se suman solos a "Viaje y hospedaje de invitados".</p>
   <div id="cats"></div>
  </section>
  <p class="status" id="status">Conectando…</p>
- <p class="status" style="margin-top:4px">Versión 9 · 28 nov</p>
+ <p class="status" style="margin-top:4px">Versión 10 · 28 nov</p>
 </main>
 
 <div class="ov" id="gate" hidden><div class="sheet"><form id="gateF" class="f"><h2 class="w" style="margin:0">Bienvenidos</h2>
@@ -233,7 +236,12 @@ let db=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
-const fmt=n=>{try{return new Intl.NumberFormat("es-US",{style:"currency",currency:S.settings.currency||"USD",maximumFractionDigits:0}).format(n||0)}catch(e){return "$"+Math.round(n||0)}};
+const fmtU=n=>{try{return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(n||0)}catch(e){return "$"+Math.round(n||0)}};
+const SYM={DOP:"RD$",COP:"COL$",MXN:"MX$",EUR:"€",CAD:"CA$",GBP:"£",ARS:"AR$",CLP:"CLP$",PEN:"S/",GTQ:"Q",CRC:"₡",HNL:"L",BRL:"R$"};
+const FX={view:"",rates:null,date:""};
+try{FX.view=localStorage.getItem("bodaLEfx")||"";const c=JSON.parse(localStorage.getItem("bodaLErates")||"null");if(c){FX.rates=c.rates;FX.date=c.date}}catch(e){}
+const fmtX=n=>{const r=FX.view&&FX.rates&&FX.rates[FX.view];if(!r)return "";return (SYM[FX.view]||FX.view+" ")+new Intl.NumberFormat("en-US",{maximumFractionDigits:0}).format((n||0)*r)};
+const fmt=n=>{const x=fmtX(n);return fmtU(n)+(x?`<span class="fx"> ≈ ${x}</span>`:"")};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const fdate=d=>d?new Date(d+"T12:00").toLocaleDateString("es",{day:"numeric",month:"short"}):"";
 
@@ -278,7 +286,7 @@ function openGroup(k){const G=GRP[k];if(!G)return;S.grp=k;S.inGroup=true;
  $("grpList").onclick=e=>{const pc=e.target.closest("[data-comp]");if(pc){S.showComp[pc.dataset.comp]=!S.showComp[pc.dataset.comp];const sc=$("sheet").scrollTop;openGroup(k);$("sheet").scrollTop=sc;return}const c=e.target.closest(".g");if(!c)return;S.inGroup=false;guestForm(S.guests.find(g=>g.id===c.dataset.id))};}
 function render(){
  const st=S.settings;
- $("sDate").value=st.date||"";$("sCur").value=st.currency||"USD";if(document.activeElement!==$("sTotal"))$("sTotal").value=st.total||"";
+ $("sDate").value=st.date||"";$("sCur").value=FX.view;fxNote();hints(document);if(document.activeElement!==$("sTotal"))$("sTotal").value=st.total||"";
  if(st.date){const d=Math.ceil((new Date(st.date+"T12:00")-new Date())/864e5);
   $("when").innerHTML=`${esc(new Date(st.date+"T12:00").toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))} · <b>${d>0?d+" días":d===0?"¡Hoy!":"¡Casados!"}</b>`}
  const G=S.guests,T=G.filter(g=>g.type==="travel"),people=G.reduce((s,g)=>s+head(g),0);
@@ -343,7 +351,7 @@ function renderCats(){
 }
 
 /* ---------- formularios ---------- */
-function openSheet(html){$("sheet").innerHTML=`<div class="sheetbar"><button type="button" id="sheetBack">‹ Volver</button><button type="button" class="x" id="sheetX" aria-label="Cerrar">×</button></div>`+html;$("ov").hidden=false;$("sheetBack").onclick=closeSheet;$("sheetX").onclick=closeSheet;$("sheet").scrollTop=0;if(matchMedia("(hover:hover) and (pointer:fine)").matches){const f=$("sheet").querySelector("input,select");if(f)f.focus()}}
+function openSheet(html){$("sheet").innerHTML=`<div class="sheetbar"><button type="button" id="sheetBack">‹ Volver</button><button type="button" class="x" id="sheetX" aria-label="Cerrar">×</button></div>`+html;$("ov").hidden=false;hints($("sheet"));$("sheetBack").onclick=closeSheet;$("sheetX").onclick=closeSheet;$("sheet").scrollTop=0;if(matchMedia("(hover:hover) and (pointer:fine)").matches){const f=$("sheet").querySelector("input,select");if(f)f.focus()}}
 function closeSheet(){if(S.grp&&!S.inGroup){openGroup(S.grp);return}S.grp=null;S.inGroup=false;$("ov").hidden=true;$("sheet").innerHTML=""}
 const fld=(k,label,v,type="text",extra="")=>`<div ${extra}><label for="f_${k}">${label}</label><input id="f_${k}" name="${k}" type="${type}" value="${esc(v??"")}" ${type==="number"?'min="0" step="1" inputmode="decimal"':""}></div>`;
 const sel=(k,label,v,opts)=>`<div><label for="f_${k}">${label}</label><select id="f_${k}" name="${k}">${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===v?"selected":""}>${esc(o[1])}</option>`).join("")}</select></div>`;
@@ -438,7 +446,18 @@ $("cats").onclick=e=>{const o=e.target.closest("[data-open]");if(o){S.open[o.dat
 $("cats").onchange=e=>{const k=e.target.dataset.plan;if(!k)return;S.settings.planned={...(S.settings.planned||{}),[k]:num(e.target.value)};saveSettings()};
 $("sTotal").onchange=e=>{S.settings.total=num(e.target.value);saveSettings()};
 $("sDate").onchange=e=>{S.settings.date=e.target.value;saveSettings()};
-$("sCur").onchange=e=>{S.settings.currency=e.target.value;saveSettings()};
+function setFx(v){FX.view=v;try{localStorage.setItem("bodaLEfx",v)}catch(e){}render();if(v)loadRates()}
+$("sCur").onchange=e=>setFx(e.target.value);
+function fxNote(){const r=FX.view&&FX.rates&&FX.rates[FX.view];$("fxNote").textContent=r?`Todos los montos se escriben y se guardan en dólares (USD). Tasa: 1 USD = ${new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(r)} ${FX.view}${FX.date?" · "+FX.date:""}.`:FX.view?"Buscando la tasa de cambio…":"Todos los montos se escriben y se guardan en dólares (USD)."}
+let fxLoading=false;
+function loadRates(){if(fxLoading)return;const today=new Date().toISOString().slice(0,10);if(FX.rates&&FX.fetched===today)return;fxLoading=true;
+ fetch("https://open.er-api.com/v6/latest/USD").then(r=>r.json()).then(d=>{if(d&&d.rates)return d;throw 0}).catch(()=>fetch("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json").then(r=>r.json()).then(j=>{const r={};for(const k in j.usd)r[k.toUpperCase()]=j.usd[k];return {rates:r,time_last_update_unix:Date.parse(j.date)/1000}})).then(d=>{if(d&&d.rates){FX.rates=d.rates;FX.fetched=today;FX.date="actualizada "+new Date((d.time_last_update_unix||Date.now()/1000)*1000).toLocaleDateString("es",{day:"numeric",month:"short"});try{localStorage.setItem("bodaLErates",JSON.stringify({rates:FX.rates,date:FX.date}))}catch(e){}render()}}).catch(()=>{}).finally(()=>{fxLoading=false})}
+if(FX.view)loadRates();
+/* conversión en vivo debajo de cada casilla de dinero */
+const MONEY=new Set(["flightCost","roomCost","quote","paid","deposit","actual"]);
+function hints(root){for(const el of root.querySelectorAll('input[type=number]')){if(!(MONEY.has(el.name)||el.id==="sTotal"))continue;
+ let h=el.nextElementSibling;if(!h||!h.classList||!h.classList.contains("fxh")){h=document.createElement("div");h.className="fxh";el.after(h);el.addEventListener("input",()=>upd(el))}upd(el)}}
+function upd(el){const h=el.nextElementSibling;if(!h||!h.classList.contains("fxh"))return;const x=el.value!==""?fmtX(num(el.value)):"";h.textContent=el.value===""?"En dólares (USD)":fmtU(num(el.value))+" USD"+(x?" ≈ "+x:"")}
 $("suggest").onclick=()=>{const t=num(S.settings.total);if(!t){$("sTotal").focus();return}const p={...(S.settings.planned||{})};
  for(const c of CATS)if(!p[c[0]]&&c[2])p[c[0]]=Math.round(t*c[2]/100/50)*50;S.settings.planned=p;saveSettings()};
 $("copyCsv").onclick=async()=>{const cols=["name","type","side","group","rsvp","plus","companions","phone","email","from","airline","arrive","flightIn","depart","flightOut","flightCost","flightBooked","hotel","roomType","checkIn","checkOut","roomWith","roomCost","roomBooked","notes"];
@@ -454,7 +473,7 @@ function decorate(g){Object.defineProperty(g,"nights",{value:()=>{if(!g.checkIn|
 
 /* ---------- inicio ---------- */
 /* buscar versión nueva (evita que el teléfono se quede con una copia vieja) */
-const APPV="2026-11-28i";
+const APPV="2026-11-28j";
 fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV="([^"]+)"/);
  if(m&&m[1]!==APPV){let k="";try{k=sessionStorage.getItem(LS+"rv")}catch(e){}if(k!==m[1]){try{sessionStorage.setItem(LS+"rv",m[1])}catch(e){}location.reload()}}}).catch(()=>{});
 try{tab(localStorage.getItem(LS+"tab")||"resumen")}catch(e){}
