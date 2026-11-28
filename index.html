@@ -40,6 +40,14 @@ main{max-width:1100px;margin:auto;padding:24px max(5vw,16px)}
 section[hidden]{display:none}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.hero{margin:0 0 8px;padding:6px;border-radius:22px;background:linear-gradient(135deg,#8a6a2c,#e9c98a 30%,#a9823a 55%,#f3dca6 80%,#8a6a2c)}
+.hero-in{border-radius:17px;background:radial-gradient(120% 90% at 50% 0%,#7d2a4f,#5a1a37 70%);padding:clamp(26px,6vw,44px) 20px;text-align:center;color:#f6e7c4;box-shadow:inset 0 0 0 1px rgba(243,220,166,.5)}
+.hero-k{font:500 14px Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#e9c98a}
+.hero-w{font:italic 500 22px "Cormorant Garamond",serif;color:#f3dca6;margin-top:6px;text-transform:capitalize;min-height:4px}
+.hero-d{font:600 clamp(38px,10vw,60px)/1.05 "Cormorant Garamond",Georgia,serif;margin:4px 0 2px;background:linear-gradient(180deg,#fff3d1,#e9c98a 45%,#b8903f);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-wrap:balance;font-variant-numeric:lining-nums}
+.hero-orn{display:flex;align-items:center;justify-content:center;gap:12px;color:#e9c98a;margin:10px 0 6px}.hero-orn i{height:1px;width:min(90px,22vw);background:linear-gradient(90deg,transparent,#e9c98a,transparent)}
+.hero-c{font:500 17px Jost,sans-serif;color:#fbeff3}
+@media(prefers-reduced-motion:no-preference){.hero-orn svg{animation:beat 2.4s ease-in-out infinite}@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}}
 .stat{background:var(--blush);border-radius:14px;padding:16px 18px}
 .stat small{display:block;color:var(--mute);font-size:14px}.stat b{display:block;font:600 clamp(28px,5vw,36px)/1.15 "Cormorant Garamond",serif;white-space:nowrap;font-variant-numeric:lining-nums}
 .stat span{font-size:14px;color:var(--mute)}
@@ -129,9 +137,13 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
 </header>
 <main>
  <section id="resumen">
-  <div class="f" style="margin-bottom:8px">
-   <div><label for="sDate">Fecha de la boda</label><input type="date" id="sDate"></div>
-  </div>
+  <div class="hero" id="hero"><div class="hero-in">
+   <div class="hero-k">Nos casamos</div>
+   <div class="hero-w" id="heroW"></div>
+   <div class="hero-d" id="heroD">Elige la fecha en Ajustes</div>
+   <div class="hero-orn" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 21s-7-4.5-9.3-9A5.2 5.2 0 0 1 12 6.3 5.2 5.2 0 0 1 21.3 12C19 16.5 12 21 12 21z" fill="currentColor"/></svg><i></i></div>
+   <div class="hero-c" id="heroC"></div>
+  </div></div>
   <h2>Invitados</h2>
   <div class="grid" id="ovGuests"></div>
   <h2>Presupuesto</h2>
@@ -180,7 +192,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
   <div id="cats"></div>
  </section>
  <p class="status" id="status">Conectando…</p>
- <p class="status" style="margin-top:4px">Versión 11 · 28 nov</p>
+ <p class="status" style="margin-top:4px">Versión 12 · 28 nov</p>
 </main>
 
 <div class="ov" id="gate" hidden><div class="sheet"><form id="gateF" class="f"><h2 class="w" style="margin:0">Bienvenidos</h2>
@@ -287,7 +299,10 @@ function openGroup(k){const G=GRP[k];if(!G)return;S.grp=k;S.inGroup=true;
  $("grpList").onclick=e=>{const pc=e.target.closest("[data-comp]");if(pc){S.showComp[pc.dataset.comp]=!S.showComp[pc.dataset.comp];const sc=$("sheet").scrollTop;openGroup(k);$("sheet").scrollTop=sc;return}const c=e.target.closest(".g");if(!c)return;S.inGroup=false;guestForm(S.guests.find(g=>g.id===c.dataset.id))};}
 function render(){
  const st=S.settings;
- $("sDate").value=st.date||"";$("sCur").value=FX.view;fxNote();hints(document);if(document.activeElement!==$("sTotal"))$("sTotal").value=st.total||"";
+ if(st.date){const dt=new Date(st.date+"T12:00"),d=Math.ceil((dt-new Date())/864e5);const mes=dt.toLocaleDateString("es",{month:"long"});
+  $("heroW").textContent=dt.toLocaleDateString("es",{weekday:"long"});$("heroD").textContent=mes.charAt(0).toUpperCase()+mes.slice(1)+" "+dt.getDate()+", "+dt.getFullYear();
+  $("heroC").textContent=d>1?`Faltan ${d} días`:d===1?"¡Mañana!":d===0?"¡Hoy es el gran día!":"¡Recién casados!"}
+ else{$("heroW").textContent="";$("heroD").textContent="Elige la fecha en Ajustes";$("heroC").textContent=""}$("sCur").value=FX.view;fxNote();hints(document);if(document.activeElement!==$("sTotal"))$("sTotal").value=st.total||"";
  if(st.date){const d=Math.ceil((new Date(st.date+"T12:00")-new Date())/864e5);
   $("when").innerHTML=`${esc(new Date(st.date+"T12:00").toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))} · <b>${d>0?d+" días":d===0?"¡Hoy!":"¡Casados!"}</b>`}
  const G=S.guests,T=G.filter(g=>g.type==="travel"),people=G.reduce((s,g)=>s+head(g),0);
@@ -449,7 +464,7 @@ $("cats").onclick=e=>{const o=e.target.closest("[data-open]");if(o){S.open[o.dat
  const li=e.target.closest("[data-item]");if(li)itemForm(S.items.find(i=>i.id===li.dataset.item))};
 $("cats").onchange=e=>{const k=e.target.dataset.plan;if(!k)return;S.settings.planned={...(S.settings.planned||{}),[k]:num(e.target.value)};saveSettings()};
 $("sTotal").onchange=e=>{S.settings.total=num(e.target.value);saveSettings()};
-$("sDate").onchange=e=>{S.settings.date=e.target.value;saveSettings()};
+$("hero").onclick=()=>{if(!S.settings.date)settings()};
 function setFx(v){FX.view=v;try{localStorage.setItem("bodaLEfx",v)}catch(e){}render();if(v)loadRates()}
 $("sCur").onchange=e=>setFx(e.target.value);
 function fxNote(){const r=FX.view&&FX.rates&&FX.rates[FX.view];$("fxNote").textContent=r?`Todos los montos se escriben y se guardan en dólares (USD). Tasa: 1 USD = ${new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(r)} ${FX.view}${FX.date?" · "+FX.date:""}.`:FX.view?"Buscando la tasa de cambio…":"Todos los montos se escriben y se guardan en dólares (USD)."}
@@ -477,7 +492,7 @@ function decorate(g){Object.defineProperty(g,"nights",{value:()=>{if(!g.checkIn|
 
 /* ---------- inicio ---------- */
 /* buscar versión nueva (evita que el teléfono se quede con una copia vieja) */
-const APPV="2026-11-28k";
+const APPV="2026-11-28l";
 fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV="([^"]+)"/);
  if(m&&m[1]!==APPV){let k="";try{k=sessionStorage.getItem(LS+"rv")}catch(e){}if(k!==m[1]){try{sessionStorage.setItem(LS+"rv",m[1])}catch(e){}location.reload()}}}).catch(()=>{});
 try{const P=JSON.parse(localStorage.getItem(LS+"prefs")||"{}");tab(P.start||localStorage.getItem(LS+"tab")||"resumen")}catch(e){tab("resumen")}
@@ -509,7 +524,7 @@ function settings(){openSheet(`<div class="f"><h2 class="w" style="margin:0">Aju
   <p class="w note" style="margin:0">Estos ajustes de vista son solo para este teléfono; no cambian lo que ven los demás.</p></fieldset>
  <fieldset><legend>Boda</legend>
   <div class="w"><label for="setDate">Fecha de la boda</label><input type="date" id="setDate" value="${esc(S.settings.date||"")}"></div></fieldset>
- <p class="w note" style="margin:0">Versión 11 · 28 nov</p></div>`);
+ <p class="w note" style="margin:0">Versión 12 · 28 nov</p></div>`);
  $("setDate").onchange=e=>{S.settings.date=e.target.value;saveSettings()};
  for(const sg of $("sheet").querySelectorAll("[data-pref]"))sg.onclick=e=>{const b=e.target.closest("button");if(!b)return;PREF[sg.dataset.pref]=b.dataset.v;for(const x of sg.children)x.setAttribute("aria-pressed",x===b);savePrefs()};
  for(const el of $("sheet").querySelectorAll("[data-psel]"))el.onchange=()=>{PREF[el.dataset.psel]=el.value;savePrefs()};
