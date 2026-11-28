@@ -192,7 +192,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
   <div id="cats"></div>
  </section>
  <p class="status" id="status">Conectando…</p>
- <p class="status" style="margin-top:4px">Versión 12 · 28 nov</p>
+ <p class="status" style="margin-top:4px">Versión 13 · 28 nov</p>
 </main>
 
 <div class="ov" id="gate" hidden><div class="sheet"><form id="gateF" class="f"><h2 class="w" style="margin:0">Bienvenidos</h2>
@@ -291,7 +291,25 @@ const GRP={
  flight:["Vuelos por comprar",g=>g.type==="travel"&&!g.flightBooked],
  room:["Cuartos por reservar",g=>g.type==="travel"&&!g.roomBooked],
  paid:["Viaje ya pagado (vuelo y cuarto)",g=>g.type==="travel"&&g.flightBooked&&g.roomBooked]};
-function openGroup(k){const G=GRP[k];if(!G)return;S.grp=k;S.inGroup=true;
+const VGRP={
+ vHired:["Proveedores contratados",v=>v.status==="contratado"],
+ vToPay:["Proveedores por pagar",v=>v.status==="contratado"&&num(v.quote)-num(v.paid)>0],
+ vQuoted:["Proveedores con cotización",v=>v.status==="cotizado"],
+ vSearch:["Proveedores buscando",v=>!v.status||v.status==="buscando"],
+ vDates:["Próximas citas y pagos",v=>v.next&&v.status!=="descartado"]};
+function vCard(v,kind){const SL=Object.fromEntries(VST);const due=num(v.quote)-num(v.paid);
+ return `<button class="g ${v.status==="descartado"?"st-descartado":""}" data-v="${esc(v.id)}"><h3><span>${esc(v.name)}</span><span class="money" style="font-size:17px">${num(v.quote)?fmt(num(v.quote)):""}</span></h3>
+  ${kind?`<div class="meta" style="margin:0 0 2px">${esc((VKN[v.kind]||VKN.otro)[1])}</div>`:""}
+  <span class="tag st-${esc(v.status)}">${esc(SL[v.status]||"Buscando")}</span>${v.contract?`<span class="tag">Contrato firmado</span>`:""}${v.next?`<span class="tag">${esc(fdate(v.next))}</span>`:""}
+  ${v.status==="contratado"&&due>0?`<div class="meta money">Falta por pagar: ${fmt(due)}</div>`:""}
+  ${v.contact||v.phone?`<div class="meta">${esc([v.contact,v.phone].filter(Boolean).join(" · "))}</div>`:""}</button>`}
+function openVGroup(k){const G=VGRP[k];S.grp=k;S.inGroup=true;
+ let list=S.vendors.filter(G[1]);list.sort(k==="vDates"?(a,b)=>a.next.localeCompare(b.next):k==="vToPay"?(a,b)=>(num(b.quote)-num(b.paid))-(num(a.quote)-num(a.paid)):(a,b)=>(a.name||"").localeCompare(b.name||""));
+ const due=list.reduce((s,v)=>s+Math.max(0,num(v.quote)-num(v.paid)),0);
+ openSheet(`<h2 style="margin:0">${esc(G[0])}</h2><p class="note" style="margin:4px 0 0">${list.length} proveedores${k==="vToPay"||k==="vHired"?` · <span class="money">${fmt(due)}</span> por pagar`:""}</p>
+ <div class="vk" style="border:0;padding-top:4px"><div class="vs" id="grpList">${list.length?list.map(v=>vCard(v,1)).join(""):`<div class="empty" style="grid-column:1/-1">No hay proveedores en este grupo.</div>`}</div></div>`);
+ $("grpList").onclick=e=>{const c=e.target.closest("[data-v]");if(!c)return;S.inGroup=false;vendorForm(S.vendors.find(v=>v.id===c.dataset.v))};}
+function openGroup(k){if(VGRP[k])return openVGroup(k);const G=GRP[k];if(!G)return;S.grp=k;S.inGroup=true;
  const list=S.guests.filter(G[1]).sort(gsort);const ppl=list.reduce((s,g)=>s+head(g),0);
  const cost=list.reduce((s,g)=>s+travelCost(g),0);
  openSheet(`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">${esc(G[0])}</h2><p class="note" style="margin:4px 0 0">${list.length} invitaciones · ${ppl} personas${cost?` · <span class="money">${fmt(cost)}</span> en viajes`:""}</p></div></div>
@@ -327,14 +345,17 @@ function renderVendors(){
  const done=kinds.filter(k=>V.some(v=>v.kind===k[0]&&v.status==="contratado")).length;
  const H=V.filter(v=>v.status==="contratado"),cost=H.reduce((s,v)=>s+num(v.quote),0),pd=H.reduce((s,v)=>s+num(v.paid),0);
  const next=V.filter(v=>v.next&&v.status!=="descartado").sort((a,b)=>a.next.localeCompare(b.next))[0];
- $("vStats").innerHTML=stat("Servicios contratados",`${done} / ${kinds.length}`,`${V.length} proveedores anotados`)+stat("Costo contratado",fmt(cost),`${fmt(pd)} pagado`)+stat("Por pagar",fmt(cost-pd),"a proveedores contratados")+stat("Próxima cita o pago",next?esc(fdate(next.next)):"—",next?esc(next.name):"sin fechas");
+ const cnt=k=>V.filter(VGRP[k][1]).length;
+ $("vStats").innerHTML=stat("Contratados",cnt("vHired"),`${done} de ${kinds.length} servicios · ${fmt(cost)}`,"vHired")
+  +stat("Por pagar",fmt(cost-pd),`${cnt("vToPay")} proveedores con saldo`,"vToPay")
+  +stat("Con cotización",cnt("vQuoted"),"por decidir","vQuoted")
+  +stat("Buscando",cnt("vSearch"),"aún sin cotizar","vSearch")
+  +stat("Próxima cita o pago",next?esc(fdate(next.next)):"—",next?esc(next.name):"sin fechas","vDates");
  const list=VK.filter(k=>{const has=V.some(v=>v.kind===k[0]&&v.status==="contratado");if(k[0]==="otro"&&!V.some(v=>v.kind==="otro"))return false;return S.vf==="all"||(S.vf==="done"?has:!has)});
  const SL=Object.fromEntries(VST);
  $("vList").innerHTML=list.length?list.map(k=>{const vs=V.filter(v=>(v.kind||"otro")===k[0]).sort((a,b)=>(a.status==="contratado"?-1:0)-(b.status==="contratado"?-1:0));
   return `<div class="vk"><div class="hd"><div><h3>${esc(k[1])}</h3>${k[3]?`<div class="why">${esc(k[3])}</div>`:""}</div><button class="btn ghost small" data-addv="${k[0]}">+ Agregar</button></div>
-  ${vs.length?`<div class="vs">${vs.map(v=>`<button class="g ${v.status==="descartado"?"st-descartado":""}" data-v="${esc(v.id)}"><h3><span>${esc(v.name)}</span><span class="money" style="font-size:17px">${num(v.quote)?fmt(num(v.quote)):""}</span></h3>
-   <span class="tag st-${esc(v.status)}">${esc(SL[v.status]||"Buscando")}</span>${v.contract?`<span class="tag">Contrato firmado</span>`:""}${v.next?`<span class="tag">${esc(fdate(v.next))}</span>`:""}
-   ${v.contact||v.phone?`<div class="meta">${esc([v.contact,v.phone].filter(Boolean).join(" · "))}</div>`:""}</button>`).join("")}</div>`:""}</div>`}).join(""):`<div class="empty">Nada en esta vista.</div>`;
+  ${vs.length?`<div class="vs">${vs.map(v=>vCard(v)).join("")}</div>`:""}</div>`}).join(""):`<div class="empty">Nada en esta vista.</div>`;
 }
 function barRow(c){const p=planned(c[0]),a=catActual(c[0]),w=p?Math.min(100,a/p*100):(a?100:0);
  return `<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span>${esc(c[1])}</span><span class="money">${fmt(a)} / ${fmt(p)}</span></div><div class="bar"><i class="${a>p&&p?"over":""}" style="width:${w}%"></i></div></div>`}
@@ -450,9 +471,9 @@ function wireDel(fn,msg){$("cancel").onclick=closeSheet;const d=$("del");if(!d)r
 function tab(t){for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-selected",b.dataset.t===t);for(const s of document.querySelectorAll("main>section"))s.hidden=s.id!==t;try{localStorage.setItem(LS+"tab",t)}catch(e){}}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b){tab(b.dataset.t);scrollTo(0,0)}};
 $("addGuest").onclick=()=>{S.grp=null;guestForm()};
-for(const id of ["gStats","ovGuests"])$(id).onclick=e=>{const b=e.target.closest("[data-grp]");if(b)openGroup(b.dataset.grp)};
+for(const id of ["gStats","ovGuests","vStats"])$(id).onclick=e=>{const b=e.target.closest("[data-grp]");if(b)openGroup(b.dataset.grp)};
 $("addItem").onclick=()=>itemForm();
-$("addVendor").onclick=()=>vendorForm();
+$("addVendor").onclick=()=>{S.grp=null;vendorForm()};
 $("vList").onclick=e=>{const a=e.target.closest("[data-addv]");if(a){vendorForm(null,a.dataset.addv);return}const c=e.target.closest("[data-v]");if(c)vendorForm(S.vendors.find(v=>v.id===c.dataset.v))};
 $("fVend").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.vf=b.dataset.v;for(const x of $("fVend").children)x.setAttribute("aria-pressed",x===b);renderVendors()};
 $("gList").onclick=e=>{const pc=e.target.closest("[data-comp]");if(pc){S.showComp[pc.dataset.comp]=!S.showComp[pc.dataset.comp];renderGuests();return}const c=e.target.closest(".g");if(c)guestForm(S.guests.find(g=>g.id===c.dataset.id))};
@@ -492,7 +513,7 @@ function decorate(g){Object.defineProperty(g,"nights",{value:()=>{if(!g.checkIn|
 
 /* ---------- inicio ---------- */
 /* buscar versión nueva (evita que el teléfono se quede con una copia vieja) */
-const APPV="2026-11-28l";
+const APPV="2026-11-28m";
 fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV="([^"]+)"/);
  if(m&&m[1]!==APPV){let k="";try{k=sessionStorage.getItem(LS+"rv")}catch(e){}if(k!==m[1]){try{sessionStorage.setItem(LS+"rv",m[1])}catch(e){}location.reload()}}}).catch(()=>{});
 try{const P=JSON.parse(localStorage.getItem(LS+"prefs")||"{}");tab(P.start||localStorage.getItem(LS+"tab")||"resumen")}catch(e){tab("resumen")}
@@ -524,7 +545,7 @@ function settings(){openSheet(`<div class="f"><h2 class="w" style="margin:0">Aju
   <p class="w note" style="margin:0">Estos ajustes de vista son solo para este teléfono; no cambian lo que ven los demás.</p></fieldset>
  <fieldset><legend>Boda</legend>
   <div class="w"><label for="setDate">Fecha de la boda</label><input type="date" id="setDate" value="${esc(S.settings.date||"")}"></div></fieldset>
- <p class="w note" style="margin:0">Versión 12 · 28 nov</p></div>`);
+ <p class="w note" style="margin:0">Versión 13 · 28 nov</p></div>`);
  $("setDate").onchange=e=>{S.settings.date=e.target.value;saveSettings()};
  for(const sg of $("sheet").querySelectorAll("[data-pref]"))sg.onclick=e=>{const b=e.target.closest("button");if(!b)return;PREF[sg.dataset.pref]=b.dataset.v;for(const x of sg.children)x.setAttribute("aria-pressed",x===b);savePrefs()};
  for(const el of $("sheet").querySelectorAll("[data-psel]"))el.onchange=()=>{PREF[el.dataset.psel]=el.value;savePrefs()};
