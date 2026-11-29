@@ -132,6 +132,7 @@ nav .sm{display:none}
 .tk.dn .tb b{text-decoration:line-through;opacity:.6}.tk .tb b{font-weight:500}
 .mh{font:600 22px "Cormorant Garamond",serif;margin:22px 0 2px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}.mh small{font:400 14px Jost,sans-serif;color:var(--mute)}
 .mh.late{color:var(--bad)}
+.sbar{background:var(--card);height:10px;box-shadow:inset 0 0 0 1px var(--line)}
 .tag.late{color:var(--bad)}.tag.who{background:light-dark(#e6f0fb,#16263a)}
 .nx{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card);width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .nx .d{flex:none;width:54px;text-align:center;border-radius:10px;background:var(--blush);padding:4px 0;font-size:12px;line-height:1.2;text-transform:uppercase;color:var(--mute)}.nx .d b{display:block;font:600 24px "Cormorant Garamond",serif;color:var(--ink)}
@@ -274,7 +275,7 @@ nav .sm{display:none}
   <div class="cards" id="rList"></div>
  </section>
  <p class="status" id="status">Conectando…</p>
- <p class="status" style="margin-top:4px">Versión 15 · 29 nov</p>
+ <p class="status" style="margin-top:4px">Versión 15.1 · 29 nov</p>
 </main>
 
 <div class="ov" id="gate" hidden><div class="sheet"><form id="gateF" class="f"><h2 class="w" style="margin:0">Bienvenidos</h2>
@@ -391,7 +392,19 @@ function openVGroup(k){const G=VGRP[k];S.grp=k;S.inGroup=true;
  openSheet(`<h2 style="margin:0">${esc(G[0])}</h2><p class="note" style="margin:4px 0 0">${list.length} proveedores${k==="vToPay"||k==="vHired"?` · <span class="money">${fmt(due)}</span> por pagar`:""}</p>
  <div class="vk" style="border:0;padding-top:4px"><div class="vs" id="grpList">${list.length?list.map(v=>vCard(v,1)).join(""):`<div class="empty" style="grid-column:1/-1">No hay proveedores en este grupo.</div>`}</div></div>`);
  $("grpList").onclick=e=>{const c=e.target.closest("[data-v]");if(!c)return;S.inGroup=false;vendorForm(S.vendors.find(v=>v.id===c.dataset.v))};}
-function openGroup(k){if(VGRP[k])return openVGroup(k);const G=GRP[k];if(!G)return;S.grp=k;S.inGroup=true;
+const TGRP={
+ tAll:["Todas las tareas",t=>true],
+ tDone:["Tareas hechas",t=>t.done],
+ tTodo:["Tareas pendientes",t=>!t.done],
+ tLate:["Tareas atrasadas",t=>!t.done&&t.due&&t.due<todayS()],
+ tMonth:["Pendientes de este mes",t=>!t.done&&t.due&&t.due.slice(0,7)===todayS().slice(0,7)]};
+function openTGroup(k){const G=TGRP[k];S.grp=k;S.inGroup=true;
+ const list=S.tasks.filter(G[1]).sort((a,b)=>(a.done-b.done)||(a.due||"9").localeCompare(b.due||"9"));
+ openSheet(`<h2 style="margin:0">${esc(G[0])}</h2><p class="note" style="margin:4px 0 0">${list.length} ${list.length===1?"tarea":"tareas"}</p>
+ <div id="grpList">${list.length?list.map(taskRow).join(""):`<div class="empty">No hay tareas en este grupo.</div>`}</div>`);
+ $("grpList").onclick=e=>{const d=e.target.closest("[data-tdone]");if(d){const t=S.tasks.find(x=>x.id===d.dataset.tdone);if(t){t.done=!t.done;upsert("tasks",t)}return}
+  const c=e.target.closest("[data-task]");if(c){S.inGroup=false;taskForm(S.tasks.find(x=>x.id===c.dataset.task))}};}
+function openGroup(k){if(VGRP[k])return openVGroup(k);if(TGRP[k])return openTGroup(k);const G=GRP[k];if(!G)return;S.grp=k;S.inGroup=true;
  const list=S.guests.filter(G[1]).sort(gsort);const ppl=list.reduce((s,g)=>s+head(g),0);
  const cost=list.reduce((s,g)=>s+travelCost(g),0);
  openSheet(`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">${esc(G[0])}</h2><p class="note" style="margin:4px 0 0">${list.length} invitaciones · ${ppl} personas${cost?` · <span class="money">${fmt(cost)}</span> en viajes`:""}</p></div></div>
@@ -617,8 +630,9 @@ function taskRow(t){const late=!t.done&&t.due&&t.due<todayS();
 function renderTasks(){const T=S.tasks,td=todayS(),done=T.filter(t=>t.done).length,late=T.filter(t=>!t.done&&t.due&&t.due<td).length;
  const mo=td.slice(0,7),thisM=T.filter(t=>!t.done&&t.due&&t.due.slice(0,7)===mo).length;
  const pct=T.length?Math.round(done/T.length*100):0;
- const st=stat("Tareas hechas",`${done} de ${T.length}`,`${pct}% listo`)+stat("Atrasadas",late,late?"revísenlas pronto":"¡al día!")+stat("Para este mes",thisM,"pendientes");
- $("tStats").innerHTML=st;$("ovTasks").innerHTML=st+`<div class="stat" style="grid-column:1/-1"><small>Avance</small><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+ const st=stat("Tareas hechas",`${done} de ${T.length}`,`${pct}% listo`,"tDone")+stat("Pendientes",T.length-done,"por hacer","tTodo")+stat("Atrasadas",late,late?"revísenlas pronto":"¡al día!","tLate")+stat("Para este mes",thisM,"pendientes","tMonth");
+ const av=`<button type="button" class="stat tap" data-grp="tAll" style="grid-column:1/-1"><small>Avance · ${pct}%</small><div class="bar sbar"><i style="width:${pct}%"></i></div><em>Ver todas las tareas ›</em></button>`;
+ $("tStats").innerHTML=st;$("ovTasks").innerHTML=st+av;
  if(!T.length){$("tList").innerHTML=`<div class="empty">No hay tareas todavía. Toquen "Cargar tareas sugeridas" para empezar con la lista típica de una boda, fechada desde su día.</div>`;return}
  const L=T.filter(t=>(S.tf==="all"||(S.tf==="done"?t.done:!t.done))&&(!S.who||t.who===S.who||(t.who==="Ambos"&&(S.who==="Luis"||S.who==="Erika")))).sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"));
  if(!L.length){$("tList").innerHTML=`<div class="empty">Nada en esta vista.</div>`;return}
@@ -714,7 +728,7 @@ function giftForm(g){g=g||{id:uid(),date:todayS(),thanked:false};const isNew=!S.
  $("gif").onsubmit=e=>{e.preventDefault();const o=formObj(e.target);if(!o.from.trim()){$("f_from").focus();return}upsert("gifts",{id:g.id,...o,value:num(o.value)});closeSheet()}}
 
 /* eventos de las secciones nuevas */
-$("addTask").onclick=()=>taskForm();
+$("addTask").onclick=()=>{S.grp=null;taskForm()};
 $("seedTasks").onclick=()=>{const n=seedTasks();$("seedTasks").textContent=n?`Se agregaron ${n} tareas`:"Ya están todas";setTimeout(()=>$("seedTasks").textContent="Cargar tareas sugeridas",3000)};
 $("tList").onclick=e=>{const d=e.target.closest("[data-tdone]");if(d){const t=S.tasks.find(x=>x.id===d.dataset.tdone);if(t){t.done=!t.done;upsert("tasks",t)}return}const c=e.target.closest("[data-task]");if(c)taskForm(S.tasks.find(x=>x.id===c.dataset.task))};
 const segWire=(id,key,fn)=>{$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;S[key]=b.dataset.v;for(const x of $(id).children)x.setAttribute("aria-pressed",x===b);fn()}};
@@ -737,7 +751,7 @@ $("rList").onclick=e=>{const c=e.target.closest("[data-gift]");if(c)giftForm(S.g
 function tab(t){if(!document.getElementById(t))t="resumen";const nt=["mesas","dia","regalos"].includes(t)?"mas":t;for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-selected",b.dataset.t===nt);for(const s of document.querySelectorAll("main>section"))s.hidden=s.id!==t;try{localStorage.setItem(LS+"tab",t)}catch(e){}}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b){tab(b.dataset.t);scrollTo(0,0)}};
 $("addGuest").onclick=()=>{S.grp=null;guestForm()};
-for(const id of ["gStats","ovGuests","vStats"])$(id).onclick=e=>{const b=e.target.closest("[data-grp]");if(b)openGroup(b.dataset.grp)};
+for(const id of ["gStats","ovGuests","vStats","tStats","ovTasks"])$(id).onclick=e=>{const b=e.target.closest("[data-grp]");if(b)openGroup(b.dataset.grp)};
 $("addItem").onclick=()=>itemForm();
 $("addVendor").onclick=()=>{S.grp=null;vendorForm()};
 $("vList").onclick=e=>{const a=e.target.closest("[data-addv]");if(a){vendorForm(null,a.dataset.addv);return}const c=e.target.closest("[data-v]");if(c)vendorForm(S.vendors.find(v=>v.id===c.dataset.v))};
@@ -779,7 +793,7 @@ function decorate(g){Object.defineProperty(g,"nights",{value:()=>{if(!g.checkIn|
 
 /* ---------- inicio ---------- */
 /* buscar versión nueva (evita que el teléfono se quede con una copia vieja) */
-const APPV="2026-11-29a";
+const APPV="2026-11-29b";
 fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV="([^"]+)"/);
  if(m&&m[1]!==APPV){let k="";try{k=sessionStorage.getItem(LS+"rv")}catch(e){}if(k!==m[1]){try{sessionStorage.setItem(LS+"rv",m[1])}catch(e){}location.reload()}}}).catch(()=>{});
 try{const P=JSON.parse(localStorage.getItem(LS+"prefs")||"{}");tab(P.start||localStorage.getItem(LS+"tab")||"resumen")}catch(e){tab("resumen")}
@@ -811,7 +825,7 @@ function settings(){openSheet(`<div class="f"><h2 class="w" style="margin:0">Aju
   <p class="w note" style="margin:0">Estos ajustes de vista son solo para este teléfono; no cambian lo que ven los demás.</p></fieldset>
  <fieldset><legend>Boda</legend>
   <div class="w"><label for="setDate">Fecha de la boda</label><input type="date" id="setDate" value="${esc(S.settings.date||"")}"></div></fieldset>
- <p class="w note" style="margin:0">Versión 15 · 29 nov</p></div>`);
+ <p class="w note" style="margin:0">Versión 15.1 · 29 nov</p></div>`);
  $("setDate").onchange=e=>{S.settings.date=e.target.value;saveSettings()};
  for(const sg of $("sheet").querySelectorAll("[data-pref]"))sg.onclick=e=>{const b=e.target.closest("button");if(!b)return;PREF[sg.dataset.pref]=b.dataset.v;for(const x of sg.children)x.setAttribute("aria-pressed",x===b);savePrefs()};
  for(const el of $("sheet").querySelectorAll("[data-psel]"))el.onchange=()=>{PREF[el.dataset.psel]=el.value;savePrefs()};
