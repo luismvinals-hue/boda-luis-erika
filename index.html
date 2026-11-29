@@ -228,7 +228,7 @@ nav .sm{display:none}
   <div class="grid" id="tStats" style="margin-top:16px"></div>
   <p class="note">Las tareas sugeridas se fechan solas contando hacia atrás desde el día de la boda. Asignen cada una a quien la va a hacer y márquenla al terminar.</p>
   <div class="row"><div class="seg" id="fTask"><button data-v="todo" aria-pressed="true">Pendientes</button><button data-v="done" aria-pressed="false">Hechas</button><button data-v="all" aria-pressed="false">Todas</button></div>
-  <div class="seg" id="fWho"><button data-v="" aria-pressed="true">Todos</button><button data-v="Luis" aria-pressed="false">Luis</button><button data-v="Erika" aria-pressed="false">Erika</button><button data-v="Vanessa" aria-pressed="false">Vanessa</button></div></div>
+  <div class="seg" id="fWho"><button data-v="" aria-pressed="true">Todos</button><button data-v="Luis" aria-pressed="false">Luis</button><button data-v="Erika" aria-pressed="false">Erika</button><button data-v="Vanessa" aria-pressed="false">Vanessa</button><button data-v="Sarita" aria-pressed="false">Sarita</button></div></div>
   <div id="tList"></div>
  </section>
 
@@ -275,7 +275,7 @@ nav .sm{display:none}
   <div class="cards" id="rList"></div>
  </section>
  <p class="status" id="status">Conectando…</p>
- <p class="status" style="margin-top:4px">Versión 15.4 · 29 nov</p>
+ <p class="status" style="margin-top:4px">Versión 15.5 · 29 nov</p>
 </main>
 
 <div class="ov" id="gate" hidden><div class="sheet"><form id="gateF" class="f"><h2 class="w" style="margin:0">Bienvenidos</h2>
@@ -604,7 +604,7 @@ function wireDel(fn,msg){$("cancel").onclick=closeSheet;const d=$("del");if(!d)r
 /* ---------- NUEVO: tareas, mesas, el día, regalos ---------- */
 const MEALS=[["","Sin elegir"],["carne","Carne"],["pollo","Pollo"],["pescado","Pescado"],["vegetariano","Vegetariano"],["infantil","Menú infantil"]];
 const MEALN=Object.fromEntries(MEALS.filter(m=>m[0]));
-const WHO=[["","Sin asignar"],["Luis","Luis"],["Erika","Erika"],["Ambos","Luis y Erika"],["Vanessa","Vanessa"],["LuisVanessa","Luis y Vanessa"],["ErikaVanessa","Erika y Vanessa"]];
+const WHO=[["","Sin asignar"],["Luis","Luis"],["Erika","Erika"],["Ambos","Luis y Erika"],["Vanessa","Vanessa"],["LuisVanessa","Luis y Vanessa"],["ErikaVanessa","Erika y Vanessa"],["Sarita","Sarita"]];
 const WHON=Object.fromEntries(WHO.filter(w=>w[0]));
 const whoHas=(w,p)=>w===p||(w==="Ambos"&&(p==="Luis"||p==="Erika"))||(w==="LuisVanessa"&&(p==="Luis"||p==="Vanessa"))||(w==="ErikaVanessa"&&(p==="Erika"||p==="Vanessa"));
 const todayS=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -795,7 +795,7 @@ function decorate(g){Object.defineProperty(g,"nights",{value:()=>{if(!g.checkIn|
 
 /* ---------- inicio ---------- */
 /* buscar versión nueva (evita que el teléfono se quede con una copia vieja) */
-const APPV="2026-11-29e";
+const APPV="2026-11-29f";
 fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV="([^"]+)"/);
  if(m&&m[1]!==APPV){let k="";try{k=sessionStorage.getItem(LS+"rv")}catch(e){}if(k!==m[1]){try{sessionStorage.setItem(LS+"rv",m[1])}catch(e){}location.reload()}}}).catch(()=>{});
 try{const P=JSON.parse(localStorage.getItem(LS+"prefs")||"{}");tab(P.start||localStorage.getItem(LS+"tab")||"resumen")}catch(e){tab("resumen")}
@@ -827,7 +827,7 @@ function settings(){openSheet(`<div class="f"><h2 class="w" style="margin:0">Aju
   <p class="w note" style="margin:0">Estos ajustes de vista son solo para este teléfono; no cambian lo que ven los demás.</p></fieldset>
  <fieldset><legend>Boda</legend>
   <div class="w"><label for="setDate">Fecha de la boda</label><input type="date" id="setDate" value="${esc(S.settings.date||"")}"></div></fieldset>
- <p class="w note" style="margin:0">Versión 15.4 · 29 nov</p></div>`);
+ <p class="w note" style="margin:0">Versión 15.5 · 29 nov</p></div>`);
  $("setDate").onchange=e=>{S.settings.date=e.target.value;saveSettings()};
  for(const sg of $("sheet").querySelectorAll("[data-pref]"))sg.onclick=e=>{const b=e.target.closest("button");if(!b)return;PREF[sg.dataset.pref]=b.dataset.v;for(const x of sg.children)x.setAttribute("aria-pressed",x===b);savePrefs()};
  for(const el of $("sheet").querySelectorAll("[data-psel]"))el.onchange=()=>{PREF[el.dataset.psel]=el.value;savePrefs()};
