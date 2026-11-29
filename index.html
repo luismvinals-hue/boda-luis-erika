@@ -116,13 +116,32 @@ textarea{min-height:70px}
 table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right}
 @media(max-width:600px){
  nav{position:fixed;bottom:0;left:0;right:0;margin:0;background:var(--wine);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10;justify-content:space-around}
- nav button{border-radius:12px;flex:1;padding:10px 2px;font-size:14px}
+ nav button{border-radius:12px;flex:1;padding:10px 0;font-size:13px}nav button .lg{display:none}nav button .sm{display:inline}
  .f,.f fieldset{grid-template-columns:minmax(0,1fr)}
  .cat .hd{grid-template-columns:minmax(0,1fr) 120px}.cat .hd .act{text-align:left;font-size:14px}.cat .hd .tgl{justify-self:end}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>:last-child:nth-child(odd){grid-column:1/-1}.stat{padding:12px 14px}.stat b{font-size:26px}
  header{padding-bottom:22px}
 }
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .5s ease}}
+nav .sm{display:none}
+.back{margin-top:0}
+.tk{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line)}
+.tk .cb{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--gold);background:none;cursor:pointer;color:#fff;font-size:16px;line-height:1;margin-top:2px}
+.tk .cb[aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
+.tk .tb{flex:1;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:0;min-height:36px}
+.tk.dn .tb b{text-decoration:line-through;opacity:.6}.tk .tb b{font-weight:500}
+.mh{font:600 22px "Cormorant Garamond",serif;margin:22px 0 2px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}.mh small{font:400 14px Jost,sans-serif;color:var(--mute)}
+.mh.late{color:var(--bad)}
+.tag.late{color:var(--bad)}.tag.who{background:light-dark(#e6f0fb,#16263a)}
+.nx{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card);width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.nx .d{flex:none;width:54px;text-align:center;border-radius:10px;background:var(--blush);padding:4px 0;font-size:12px;line-height:1.2;text-transform:uppercase;color:var(--mute)}.nx .d b{display:block;font:600 24px "Cormorant Garamond",serif;color:var(--ink)}
+.nx.late .d{background:light-dark(#fbe3e2,#3a1716)}.nx .tx{flex:1}.nx .tx small{display:block;color:var(--mute);font-size:13px}
+.tbl{cursor:pointer}.tbl .seats{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.tbl.full{border-color:var(--ok)}.tbl.over{border-color:var(--bad)}
+.ppl{list-style:none;margin:8px 0;padding:0}.ppl li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ev{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;font:inherit;color:inherit}
+.ev .h{font:600 22px "Cormorant Garamond",serif;color:var(--wine);font-variant-numeric:lining-nums}:root[data-theme=dark] .ev .h{color:var(--gold)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ev .h{color:var(--gold)}}
+.wa{background:#1f7a4d;border-color:#1f7a4d}
 </style>
 </head>
 <body>
@@ -132,10 +151,12 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
   <button class="btn ghost small" id="shareBtn" style="color:#fbeff3;border-color:rgba(255,255,255,.4)">⚙ Ajustes</button>
  </div>
  <nav role="tablist">
-  <button role="tab" data-t="resumen" aria-selected="true">Resumen</button>
+  <button role="tab" data-t="resumen" aria-selected="true"><span class="lg">Resumen</span><span class="sm">Inicio</span></button>
   <button role="tab" data-t="invitados" aria-selected="false">Invitados</button>
-  <button role="tab" data-t="proveedores" aria-selected="false">Proveedores</button>
-  <button role="tab" data-t="presupuesto" aria-selected="false">Presupuesto</button>
+  <button role="tab" data-t="tareas" aria-selected="false">Tareas</button>
+  <button role="tab" data-t="proveedores" aria-selected="false"><span class="lg">Proveedores</span><span class="sm">Provee.</span></button>
+  <button role="tab" data-t="presupuesto" aria-selected="false"><span class="lg">Presupuesto</span><span class="sm">Dinero</span></button>
+  <button role="tab" data-t="mas" aria-selected="false">Más</button>
  </nav>
 </header>
 <main>
@@ -147,6 +168,10 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
    <div class="hero-orn" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 21s-7-4.5-9.3-9A5.2 5.2 0 0 1 12 6.3 5.2 5.2 0 0 1 21.3 12C19 16.5 12 21 12 21z" fill="currentColor"/></svg><i></i></div>
    <div class="hero-c" id="heroC"></div>
   </div></div>
+  <h2>Próximas fechas</h2>
+  <div id="ovNext"></div>
+  <h2>Tareas</h2>
+  <div class="grid" id="ovTasks"></div>
   <h2>Invitados</h2>
   <div class="grid" id="ovGuests"></div>
   <h2>Presupuesto</h2>
@@ -194,8 +219,62 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
   <p class="note">Planeado: lo que piensan gastar en cada categoría. Real: la suma de los gastos que agreguen. Los vuelos y hoteles de los invitados se suman solos a "Viaje y hospedaje de invitados".</p>
   <div id="cats"></div>
  </section>
+ <section id="tareas" hidden>
+  <div class="row" style="justify-content:space-between">
+   <h2 style="margin:0">Lista de tareas</h2>
+   <div class="row"><button class="btn ghost small" id="seedTasks">Cargar tareas sugeridas</button><button class="btn" id="addTask">+ Agregar tarea</button></div>
+  </div>
+  <div class="grid" id="tStats" style="margin-top:16px"></div>
+  <p class="note">Las tareas sugeridas se fechan solas contando hacia atrás desde el día de la boda. Asignen cada una a quien la va a hacer y márquenla al terminar.</p>
+  <div class="row"><div class="seg" id="fTask"><button data-v="todo" aria-pressed="true">Pendientes</button><button data-v="done" aria-pressed="false">Hechas</button><button data-v="all" aria-pressed="false">Todas</button></div>
+  <div class="seg" id="fWho"><button data-v="" aria-pressed="true">Todos</button><button data-v="Luis" aria-pressed="false">Luis</button><button data-v="Erika" aria-pressed="false">Erika</button><button data-v="Vanessa" aria-pressed="false">Vanessa</button></div></div>
+  <div id="tList"></div>
+ </section>
+
+ <section id="mas" hidden>
+  <h2 style="margin:0 0 12px">Más herramientas</h2>
+  <div class="cards" id="masList" style="margin-top:0">
+   <button class="g" data-go="mesas"><h3>Mesas</h3><div class="meta">Acomoden a cada invitado y acompañante en su mesa, y vean cuántos platos de cada menú pedir.</div><div class="meta" id="masMesas"></div></button>
+   <button class="g" data-go="dia"><h3>El día de la boda</h3><div class="meta">El horario del día, hora por hora, para compartir con proveedores y padrinos.</div><div class="meta" id="masDia"></div></button>
+   <button class="g" data-go="regalos"><h3>Regalos y agradecimientos</h3><div class="meta">Quién regaló qué y a quién falta mandarle la tarjeta de gracias.</div><div class="meta" id="masReg"></div></button>
+  </div>
+ </section>
+
+ <section id="mesas" hidden>
+  <button class="btn ghost small back" data-go="mas">‹ Más</button>
+  <div class="row" style="justify-content:space-between;margin-top:8px">
+   <h2 style="margin:0">Mesas</h2>
+   <div class="row"><button class="btn ghost small" id="autoSeat">Acomodar por grupo</button><button class="btn" id="addTable">+ Agregar mesa</button></div>
+  </div>
+  <div class="grid" id="mStats" style="margin-top:16px"></div>
+  <h3 style="margin:20px 0 4px">Menú para el banquete</h3>
+  <p class="note" style="margin:0">Cuenta de los confirmados y sus acompañantes. Se cambia en la ficha de cada invitado.</p>
+  <div class="grid" id="mMeals" style="margin-top:10px"></div>
+  <div class="cards" id="mList"></div>
+ </section>
+
+ <section id="dia" hidden>
+  <button class="btn ghost small back" data-go="mas">‹ Más</button>
+  <div class="row" style="justify-content:space-between;margin-top:8px">
+   <h2 style="margin:0">El día de la boda</h2>
+   <div class="row"><button class="btn ghost small" id="copyDay">Copiar horario</button><button class="btn" id="addEv">+ Agregar momento</button></div>
+  </div>
+  <p class="note">Toquen cualquier momento para cambiar la hora, el lugar o quién se encarga.</p>
+  <div id="dList"></div>
+ </section>
+
+ <section id="regalos" hidden>
+  <button class="btn ghost small back" data-go="mas">‹ Más</button>
+  <div class="row" style="justify-content:space-between;margin-top:8px">
+   <h2 style="margin:0">Regalos y agradecimientos</h2>
+   <button class="btn" id="addGift">+ Anotar regalo</button>
+  </div>
+  <div class="grid" id="rStats" style="margin-top:16px"></div>
+  <div class="row" style="margin-top:14px"><div class="seg" id="fGift"><button data-v="all" aria-pressed="true">Todos</button><button data-v="owe" aria-pressed="false">Falta agradecer</button><button data-v="ok" aria-pressed="false">Ya agradecidos</button></div></div>
+  <div class="cards" id="rList"></div>
+ </section>
  <p class="status" id="status">Conectando…</p>
- <p class="status" style="margin-top:4px">Versión 14 · 28 nov</p>
+ <p class="status" style="margin-top:4px">Versión 15 · 29 nov</p>
 </main>
 
 <div class="ov" id="gate" hidden><div class="sheet"><form id="gateF" class="f"><h2 class="w" style="margin:0">Bienvenidos</h2>
@@ -247,7 +326,7 @@ const VK=[
 const VKN=Object.fromEntries(VK.map(v=>[v[0],v]));
 const VST=[["buscando","Buscando"],["cotizado","Cotizado"],["contratado","Contratado"],["descartado","Descartado"]];
 const CATN=Object.fromEntries(CATS.map(c=>[c[0],c[1]]));
-const S={showComp:{},files:[],guests:[],items:[],vendors:[],vf:"all",settings:{},filter:"all",q:"",open:{}};
+const S={showComp:{},files:[],guests:[],items:[],vendors:[],tasks:[],tables:[],events:[],gifts:[],tf:"todo",who:"",gf:"all",vf:"all",settings:{},filter:"all",q:"",open:{}};
 let db=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -264,7 +343,7 @@ const fdate=d=>d?new Date(d+"T12:00").toLocaleDateString("es",{day:"numeric",mon
 /* ---------- almacenamiento ---------- */
 const LS="bodaLE";
 function local(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}}
-function saveLocal(){if(db)return;try{localStorage.setItem(LS,JSON.stringify({guests:S.guests,items:S.items,vendors:S.vendors,settings:S.settings}))}catch(e){}}
+function saveLocal(){if(db)return;try{localStorage.setItem(LS,JSON.stringify({guests:S.guests,items:S.items,vendors:S.vendors,settings:S.settings,tasks:S.tasks,tables:S.tables,events:S.events,gifts:S.gifts}))}catch(e){}}
 function upsert(kind,obj){
  if(kind==="guests")decorate(obj);const arr=S[kind],i=arr.findIndex(x=>x.id===obj.id);if(i<0)arr.push(obj);else arr[i]=obj;
  if(db)db.collection(kind).doc(obj.id).set(obj).catch(err);else saveLocal();render();
@@ -340,7 +419,7 @@ function render(){
  $("ovBudget").innerHTML=bs;$("bStats").innerHTML=bs;
  const top=CATS.filter(c=>planned(c[0])||catActual(c[0])).sort((a,b)=>catActual(b[0])-catActual(a[0])).slice(0,6);
  $("ovCats").innerHTML=top.length?top.map(c=>barRow(c)).join(""):`<div class="empty">Aún no hay montos. Ve a Presupuesto, escribe el total y reparte por categoría.</div>`;
- renderGuests();renderCats();renderVendors();
+ renderGuests();renderCats();renderVendors();renderTasks();renderTables();renderDay();renderGifts();renderNext();
  if(S.inGroup&&!$("ov").hidden){const sc=$("sheet").scrollTop;openGroup(S.grp);$("sheet").scrollTop=sc}
 }
 function renderVendors(){
@@ -378,7 +457,7 @@ function compHtml(g){const c=(g.companions||[]).filter(x=>x&&x.trim());const mis
 function cardHtml(g){const r=RS[g.rsvp||"pend"]||RS.pend;let t="";
   if(g.type==="travel"){t=`<div class="meta">Vuelo: ${esc(g.from||"Origen sin definir")}${g.arrive?" · llega "+esc(fdate(g.arrive)):""} · ${g.flightBooked?"vuelo comprado":"vuelo pendiente"}<br>Hotel: ${esc(g.hotel||"Hotel sin definir")}${g.nights()?` · ${g.nights()} noches`:""} · ${g.roomBooked?"cuarto reservado":"cuarto pendiente"}</div><div class="meta money">Costo: ${fmt(travelCost(g))}</div>`}
   return `<button class="g${g.rsvp==="si"?" ok":""}" data-id="${esc(g.id)}"><h3><span>${esc(g.name)}${num(g.plus)?` <span class="plus" data-comp="${esc(g.id)}" role="button" aria-label="Ver acompañantes">+${esc(num(g.plus))} ›</span>`:""}</span></h3>${S.showComp[g.id]&&num(g.plus)?compHtml(g):""}
-  <span class="tag ${g.type==="travel"?"tr":""}">${g.type==="travel"?"Viaje y hospedaje":"Solo asiste"}</span><span class="tag ${r[1]}">${r[0]}</span>${g.side?`<span class="tag">${esc(g.side)}</span>`:""}${g.group?`<span class="tag">${esc(g.group)}</span>`:""}${t}</button>`}
+  <span class="tag ${g.type==="travel"?"tr":""}">${g.type==="travel"?"Viaje y hospedaje":"Solo asiste"}</span><span class="tag ${r[1]}">${r[0]}</span>${g.side?`<span class="tag">${esc(g.side)}</span>`:""}${g.group?`<span class="tag">${esc(g.group)}</span>`:""}${g.meal?`<span class="tag">${esc(MEALN[g.meal]||g.meal)}</span>`:""}${g.diet?`<span class="tag late">⚠ ${esc(g.diet)}</span>`:""}${seatOf(g.id+"#0")?`<span class="tag">${esc(seatOf(g.id+"#0").name)}</span>`:""}${g.rsvp!=="si"&&g.rsvp!=="no"?`<span class="tag">${g.invSent?"Invitación enviada":g.stdSent?"Save the date enviado":"Sin invitación"}</span>`:""}${t}</button>`}
 function renderCats(){
  $("cats").innerHTML=CATS.map(c=>{const id=c[0],p=planned(id),a=catActual(id),w=p?Math.min(100,a/p*100):(a?100:0),its=S.items.filter(i=>i.cat===id),open=S.open[id];
   const auto=id==="travel"?S.guests.filter(g=>g.type==="travel"):[];
@@ -409,7 +488,11 @@ function guestForm(g){
  ${sel("rsvp","Confirmación",g.rsvp||"pend",[["pend","Pendiente"],["si","Confirmado"],["no","No asiste"]])}
  ${fld("plus","Acompañantes extra",g.plus,"number")}
  <div class="w" id="compBox"></div>
- ${fld("phone","Teléfono",g.phone,"tel")}${fld("email","Correo",g.email,"email")}
+ ${fld("phone","Teléfono (con código de país)",g.phone,"tel")}${fld("email","Correo",g.email,"email")}
+ ${sel("meal","Menú",g.meal||"",MEALS)}${fld("diet","Alergias o dieta especial",g.diet)}
+ ${fld("address","Dirección (para invitación impresa)",g.address,"text",'class="w"')}
+ <div class="w row">${chk("stdSent","Save the date enviado",g.stdSent)}${chk("invSent","Invitación enviada",g.invSent)}</div>
+ ${!isNew&&g.phone?`<div class="w"><a class="btn wa" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="${esc(waLink(g))}">${g.rsvp==="si"?"Mandar mensaje por WhatsApp":"Pedir confirmación por WhatsApp"}</a></div>`:""}
  <fieldset id="trv" ${g.type==="travel"?"":"hidden"}><legend>Vuelo</legend>
   ${fld("from","Ciudad de origen",g.from)}${fld("airline","Aerolínea",g.airline)}
   ${fld("arrive","Fecha de llegada",g.arrive,"date")}${fld("flightIn","Vuelo de llegada (número)",g.flightIn)}
@@ -505,8 +588,153 @@ function formObj(f){const o={};for(const el of f.elements){if(!el.name)continue;
 function wireDel(fn,msg){$("cancel").onclick=closeSheet;const d=$("del");if(!d)return;
  d.onclick=()=>{if(d.dataset.sure){fn();closeSheet()}else{d.dataset.sure=1;d.textContent="Toca otra vez para eliminar";}}}
 
+/* ---------- NUEVO: tareas, mesas, el día, regalos ---------- */
+const MEALS=[["","Sin elegir"],["carne","Carne"],["pollo","Pollo"],["pescado","Pescado"],["vegetariano","Vegetariano"],["infantil","Menú infantil"]];
+const MEALN=Object.fromEntries(MEALS.filter(m=>m[0]));
+const WHO=[["","Sin asignar"],["Luis","Luis"],["Erika","Erika"],["Ambos","Luis y Erika"],["Vanessa","Vanessa"]];
+const todayS=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const addDays=(ds,n)=>{const d=new Date(ds+"T12:00");d.setDate(d.getDate()+Math.round(n));return d.toISOString().slice(0,10)};
+const wDate=()=>S.settings.date||addDays(todayS(),365);
+function waLink(g){const ph=String(g.phone||"").replace(/\D/g,"");const first=(g.name||"").split(" ")[0];
+ const f=S.settings.date?new Date(S.settings.date+"T12:00").toLocaleDateString("es",{day:"numeric",month:"long",year:"numeric"}):"pronto";
+ const t=g.rsvp==="si"?`¡Hola ${first}! Somos Luis y Erika. Gracias por confirmar para nuestra boda el ${f}. Te iremos mandando los detalles por aquí.`
+  :`¡Hola ${first}! Somos Luis y Erika. Nos casamos el ${f} y nos encantaría que nos acompañes${num(g.plus)?" con tus acompañantes":""}. ¿Nos confirmas si podrás venir? ¡Gracias!`;
+ return "https://wa.me/"+ph+"?text="+encodeURIComponent(t)}
+const seatOf=key=>S.tables.find(t=>(t.people||[]).includes(key));
+function people(){const out=[];for(const g of S.guests){if(g.rsvp==="no")continue;out.push({key:g.id+"#0",name:g.name,g});
+ for(let i=1;i<=num(g.plus);i++)out.push({key:g.id+"#"+i,name:(g.companions||[])[i-1]||`Acompañante de ${g.name}`,g,comp:1})}return out}
+const pName=key=>{const p=people().find(x=>x.key===key);return p?p.name:null};
+
+/* tareas sugeridas: meses antes de la boda */
+const TT=[[12,"Definir el presupuesto total y quién aporta","Ambos"],[12,"Hacer la lista preliminar de invitados","Ambos"],[11,"Visitar y reservar el lugar de la recepción","Ambos"],[11,"Reservar la ceremonia y el oficiante","Erika"],[10,"Contratar wedding planner o coordinadora","Ambos"],[10,"Contratar fotógrafo y videógrafo","Erika"],[10,"Pedir tarifa de grupo en hoteles para invitados","Vanessa"],[9,"Contratar banquete y barra de bebidas","Luis"],[9,"Enviar save the date, sobre todo a quienes viajan","Vanessa"],[9,"Elegir y comprar el vestido de novia","Erika"],[8,"Contratar DJ o música en vivo","Luis"],[8,"Crear la página web de la boda","Luis"],[7,"Contratar florista y decoración","Erika"],[7,"Elegir padrinos y damas","Ambos"],[6,"Reservar transporte de novios e invitados","Luis"],[6,"Planear la luna de miel y revisar pasaportes","Ambos"],[6,"Ayudar a los invitados de fuera con sus vuelos","Vanessa"],[5,"Degustación del banquete","Ambos"],[5,"Prueba de pastel y elegir diseño","Erika"],[5,"Comprar los anillos","Luis"],[4,"Traje del novio","Luis"],[4,"Diseñar y ordenar las invitaciones","Erika"],[3,"Prueba de maquillaje y peinado","Erika"],[3,"Trámites civiles y documentos para casarse","Ambos"],[2.5,"Enviar las invitaciones","Vanessa"],[2,"Elegir canciones: entrada, primer baile y salida","Ambos"],[2,"Comprar recuerdos y regalos para padrinos","Erika"],[1.5,"Fecha límite para confirmar asistencia","Vanessa"],[1,"Llamar a quienes no han confirmado","Vanessa"],[1,"Hacer el plan de mesas","Ambos"],[1,"Dar el número final de personas al banquete","Luis"],[1,"Última prueba del vestido","Erika"],[.5,"Confirmar el horario del día con cada proveedor","Vanessa"],[.5,"Preparar sobres con pagos finales y propinas","Luis"],[.25,"Ensayo de la ceremonia","Ambos"],[.1,"Entregar a la coordinadora mesas y horario","Vanessa"],[-.5,"Mandar tarjetas de agradecimiento","Ambos"]];
+function putMany(kind,objs){for(const o of objs){const i=S[kind].findIndex(x=>x.id===o.id);if(i<0)S[kind].push(o);else S[kind][i]=o;if(db)db.collection(kind).doc(o.id).set(JSON.parse(JSON.stringify(o))).catch(err)}if(!db)saveLocal();render()}
+function seedTasks(){const w=wDate(),have=new Set(S.tasks.map(t=>t.title)),add=[];
+ for(const [m,t,who] of TT){if(have.has(t))continue;add.push({id:uid(),title:t,who,due:addDays(w,-m*30.4),done:false})}putMany("tasks",add);return add.length}
+const MES=d=>{const x=new Date(d+"T12:00").toLocaleDateString("es",{month:"long",year:"numeric"});return x.charAt(0).toUpperCase()+x.slice(1)};
+function taskRow(t){const late=!t.done&&t.due&&t.due<todayS();
+ return `<div class="tk${t.done?" dn":""}"><button class="cb" data-tdone="${esc(t.id)}" aria-pressed="${!!t.done}" aria-label="Marcar como hecha">${t.done?"✓":""}</button>
+ <button class="tb" data-task="${esc(t.id)}"><b>${esc(t.title)}</b><br>${t.due?`<span class="tag${late?" late":""}">${late?"Atrasada · ":""}${esc(fdate(t.due))}</span>`:""}${t.who?`<span class="tag who">${esc(t.who==="Ambos"?"Luis y Erika":t.who)}</span>`:""}${t.notes?`<span class="note"> · ${esc(t.notes)}</span>`:""}</button></div>`}
+function renderTasks(){const T=S.tasks,td=todayS(),done=T.filter(t=>t.done).length,late=T.filter(t=>!t.done&&t.due&&t.due<td).length;
+ const mo=td.slice(0,7),thisM=T.filter(t=>!t.done&&t.due&&t.due.slice(0,7)===mo).length;
+ const pct=T.length?Math.round(done/T.length*100):0;
+ const st=stat("Tareas hechas",`${done} de ${T.length}`,`${pct}% listo`)+stat("Atrasadas",late,late?"revísenlas pronto":"¡al día!")+stat("Para este mes",thisM,"pendientes");
+ $("tStats").innerHTML=st;$("ovTasks").innerHTML=st+`<div class="stat" style="grid-column:1/-1"><small>Avance</small><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+ if(!T.length){$("tList").innerHTML=`<div class="empty">No hay tareas todavía. Toquen "Cargar tareas sugeridas" para empezar con la lista típica de una boda, fechada desde su día.</div>`;return}
+ const L=T.filter(t=>(S.tf==="all"||(S.tf==="done"?t.done:!t.done))&&(!S.who||t.who===S.who||(t.who==="Ambos"&&(S.who==="Luis"||S.who==="Erika")))).sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"));
+ if(!L.length){$("tList").innerHTML=`<div class="empty">Nada en esta vista.</div>`;return}
+ const grp=[];for(const t of L){const k=!t.done&&t.due&&t.due<td?"late":(t.due||"").slice(0,7)||"sin";let g=grp.find(x=>x.k===k);if(!g)grp.push(g={k,ts:[]});g.ts.push(t)}
+ grp.sort((a,b)=>a.k==="late"?-1:b.k==="late"?1:a.k.localeCompare(b.k));
+ $("tList").innerHTML=grp.map(g=>`<div class="mh${g.k==="late"?" late":""}"><span>${g.k==="late"?"Atrasadas":g.k==="sin"?"Sin fecha":esc(MES(g.k+"-15"))}</span><small>${g.ts.length}</small></div>${g.ts.map(taskRow).join("")}`).join("")}
+function taskForm(t){t=t||{id:uid(),who:"",done:false};const isNew=!S.tasks.some(x=>x.id===t.id);
+ openSheet(`<form id="tf" class="f"><h2 class="w" style="margin:0 0 4px">${isNew?"Nueva tarea":"Editar tarea"}</h2>
+ ${fld("title","Tarea",t.title,"text",'class="w"')}${fld("due","Fecha límite",t.due,"date")}${sel("who","Quién se encarga",t.who||"",WHO)}
+ <div class="w">${chk("done","Hecha",t.done)}</div>
+ <div class="w"><label for="f_notes">Notas</label><textarea id="f_notes" name="notes">${esc(t.notes)}</textarea></div>
+ <div class="w row" style="justify-content:space-between"><div>${isNew?"":`<button type="button" class="btn danger" id="del">Eliminar</button>`}</div>
+ <div class="row"><button type="button" class="btn ghost" id="cancel">Cancelar</button><button class="btn">Guardar</button></div></div></form>`);
+ wireDel(()=>remove("tasks",t.id));
+ $("tf").onsubmit=e=>{e.preventDefault();const o=formObj(e.target);if(!o.title.trim()){$("f_title").focus();return}upsert("tasks",{id:t.id,...o});closeSheet()}}
+
+/* próximas fechas en Resumen */
+function renderNext(){const td=todayS(),lim=addDays(td,45),out=[];
+ for(const t of S.tasks)if(!t.done&&t.due&&t.due<=lim)out.push({d:t.due,t:t.title,s:"Tarea"+(t.who?" · "+(t.who==="Ambos"?"Luis y Erika":t.who):""),k:"task",id:t.id});
+ for(const v of S.vendors)if(v.next&&v.status!=="descartado"&&v.next<=addDays(td,60)&&v.next>=addDays(td,-14))out.push({d:v.next,t:v.name,s:"Cita o pago · "+((VKN[v.kind]||VKN.otro)[1])+(v.status==="contratado"&&num(v.quote)>num(v.paid)?" · saldo "+fmtU(num(v.quote)-num(v.paid)):""),k:"vend",id:v.id});
+ for(const i of S.items)if(i.due&&num(i.actual)>num(i.paid)&&i.due<=addDays(td,60))out.push({d:i.due,t:i.name,s:"Pago de "+fmtU(num(i.actual)-num(i.paid)),k:"item",id:i.id});
+ out.sort((a,b)=>a.d.localeCompare(b.d));const sh=out.slice(0,8);
+ $("ovNext").innerHTML=sh.length?sh.map(x=>{const d=new Date(x.d+"T12:00");return `<button class="nx${x.d<td?" late":""}" data-nk="${x.k}" data-nid="${esc(x.id)}"><span class="d">${esc(d.toLocaleDateString("es",{month:"short"}))}<b>${d.getDate()}</b></span><span class="tx">${esc(x.t)}<small>${x.d<td?"Atrasada · ":""}${esc(x.s)}</small></span></button>`}).join("")+(out.length>8?`<p class="note">y ${out.length-8} más en Tareas y Proveedores.</p>`:"")
+  :`<div class="empty" style="margin-top:0">Nada pendiente en las próximas semanas.</div>`}
+
+/* mesas */
+function renderTables(){const P0=people(),valid=new Set(P0.map(p=>p.key));for(const t of S.tables)t.people=(t.people||[]).filter(k=>valid.has(k));const P=P0,seated=P.filter(p=>seatOf(p.key)).length,cap=S.tables.reduce((s,t)=>s+num(t.cap),0);
+ $("mStats").innerHTML=stat("Mesas",S.tables.length,`${cap} asientos`)+stat("Ya tienen mesa",seated,`de ${P.length} personas`)+stat("Sin mesa",P.length-seated,"sin contar a quienes no asisten");
+ const conf=S.guests.filter(g=>g.rsvp==="si"),cnt={};for(const g of conf)cnt[g.meal||""]=(cnt[g.meal||""]||0)+head(g);
+ const allergy=conf.filter(g=>g.diet).length;
+ $("mMeals").innerHTML=MEALS.filter(m=>m[0]&&cnt[m[0]]).map(m=>stat(m[1],cnt[m[0]],"platos")).join("")+(cnt[""]?stat("Sin elegir",cnt[""],"falta preguntar"):"")+(allergy?stat("Con alergias o dieta",allergy,"invitaciones; ver fichas"):"")||`<div class="empty" style="grid-column:1/-1;margin-top:0">Aún no hay confirmados.</div>`;
+ $("mList").innerHTML=S.tables.length?S.tables.map(t=>{const n=(t.people||[]).length,c=num(t.cap);return `<button class="g tbl${n>c?" over":n===c&&c?" full":""}" data-tb="${esc(t.id)}"><h3><span>${esc(t.name)}</span><span style="font-size:17px">${n} / ${c}</span></h3>
+  <div class="seats">${(t.people||[]).map(k=>`<span class="tag">${esc(pName(k)||"¿?")}</span>`).join("")||`<span class="note">Mesa vacía</span>`}</div>${t.notes?`<div class="meta">${esc(t.notes)}</div>`:""}</button>`}).join("")
+  :`<div class="empty" style="grid-column:1/-1">No hay mesas. Agreguen una o toquen "Acomodar por grupo".</div>`;
+ const mm=$("masMesas");if(mm)mm.textContent=S.tables.length?`${S.tables.length} mesas · ${P.length-seated} personas sin mesa`:"";}
+function tableForm(t){t=t||{id:uid(),name:"Mesa "+(S.tables.length+1),cap:10,people:[]};const isNew=!S.tables.some(x=>x.id===t.id);let ppl=(t.people||[]).slice();
+ const draw=()=>{const P=people(),free=P.filter(p=>!seatOf(p.key)&&!ppl.includes(p.key)||(seatOf(p.key)&&seatOf(p.key).id===t.id&&!ppl.includes(p.key)));
+  $("pplBox").innerHTML=`<label style="font-size:14px;color:var(--mute)">En esta mesa (${ppl.length} de ${num($("f_cap").value)})</label><ul class="ppl">${ppl.map(k=>`<li><span>${esc(pName(k)||"¿?")}</span><button type="button" class="fdel" data-rm="${esc(k)}">Quitar</button></li>`).join("")||`<li class="note">Nadie todavía.</li>`}</ul>
+  <label for="addP" style="font-size:14px;color:var(--mute)">Sentar a alguien sin mesa</label><select id="addP"><option value="">Elegir persona…</option>${free.map(p=>`<option value="${esc(p.key)}">${esc(p.name)}${p.g.group?" · "+esc(p.g.group):""}</option>`).join("")}</select>`;
+  $("addP").onchange=e=>{if(e.target.value){ppl.push(e.target.value);draw()}}};
+ openSheet(`<form id="tbf" class="f"><h2 class="w" style="margin:0 0 4px">${isNew?"Nueva mesa":"Editar mesa"}</h2>
+ ${fld("name","Nombre o número",t.name)}${fld("cap","Asientos",t.cap,"number")}
+ <div class="w" id="pplBox"></div>
+ <div class="w"><label for="f_notes">Notas</label><input id="f_notes" name="notes" value="${esc(t.notes||"")}" placeholder="Ej. cerca de la pista"></div>
+ <div class="w row" style="justify-content:space-between"><div>${isNew?"":`<button type="button" class="btn danger" id="del">Eliminar</button>`}</div>
+ <div class="row"><button type="button" class="btn ghost" id="cancel">Cancelar</button><button class="btn">Guardar</button></div></div></form>`);
+ draw();$("f_cap").addEventListener("input",draw);
+ $("pplBox").addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(r){ppl=ppl.filter(k=>k!==r.dataset.rm);draw()}});
+ wireDel(()=>remove("tables",t.id));
+ $("tbf").onsubmit=e=>{e.preventDefault();const o=formObj(e.target);upsert("tables",{id:t.id,name:o.name||"Mesa",cap:num(o.cap),notes:o.notes,people:ppl});closeSheet()}}
+function autoSeat(){const P=people().filter(p=>!seatOf(p.key));const parties={};for(const p of P)(parties[p.g.id]=parties[p.g.id]||{g:p.g,keys:[]}).keys.push(p.key);
+ const ch=new Set();const list=Object.values(parties).sort((a,b)=>(a.g.group||"~").localeCompare(b.g.group||"~")||b.keys.length-a.keys.length);let n=0;
+ for(const pt of list){const grpOf=t=>(t.people||[]).map(k=>{const p=people().find(x=>x.key===k);return p&&p.g.group}).filter(Boolean);
+  const fits=S.tables.filter(t=>num(t.cap)-(t.people||[]).length>=pt.keys.length);
+  let tb=fits.find(t=>pt.g.group&&grpOf(t).includes(pt.g.group))||fits.find(t=>!(t.people||[]).length)||fits[0]||null;
+  if(!tb){tb={id:uid(),name:"Mesa "+(S.tables.length+1),cap:Math.max(10,pt.keys.length),people:[]};S.tables.push(tb)}
+  tb.people=[...(tb.people||[]),...pt.keys];ch.add(tb);n+=pt.keys.length}
+ putMany("tables",[...ch]);return n}
+
+/* el día (lo que pasa después de medianoche va al final) */
+const tkey=t=>!t?"99":t<"06:00"?String(24+parseInt(t)).padStart(2,"0")+t.slice(2):t;
+function renderDay(){const E=S.events.slice().sort((a,b)=>tkey(a.time).localeCompare(tkey(b.time)));
+ $("dList").innerHTML=E.length?E.map(e=>`<button class="ev" data-ev="${esc(e.id)}"><span class="h">${esc(e.time||"—")}</span><span><b style="font-weight:500">${esc(e.title)}</b>${e.place?`<span class="note"> · ${esc(e.place)}</span>`:""}<br>${e.who?`<span class="tag who">${esc(e.who)}</span>`:""}${e.notes?`<span class="note"> ${esc(e.notes)}</span>`:""}</span></button>`).join("")
+  :`<div class="empty">Aún no hay horario. Agreguen el primer momento del día.</div>`;
+ const md=$("masDia");if(md)md.textContent=E.length?`${E.length} momentos · empieza ${E[0].time||""}`:"";}
+function eventForm(ev){ev=ev||{id:uid()};const isNew=!S.events.some(x=>x.id===ev.id);
+ openSheet(`<form id="evf" class="f"><h2 class="w" style="margin:0 0 4px">${isNew?"Nuevo momento":"Editar momento"}</h2>
+ ${fld("time","Hora",ev.time,"time")}${fld("title","Qué pasa",ev.title)}${fld("place","Dónde",ev.place)}${fld("who","Quién se encarga",ev.who)}
+ <div class="w"><label for="f_notes">Notas</label><textarea id="f_notes" name="notes">${esc(ev.notes)}</textarea></div>
+ <div class="w row" style="justify-content:space-between"><div>${isNew?"":`<button type="button" class="btn danger" id="del">Eliminar</button>`}</div>
+ <div class="row"><button type="button" class="btn ghost" id="cancel">Cancelar</button><button class="btn">Guardar</button></div></div></form>`);
+ wireDel(()=>remove("events",ev.id));
+ $("evf").onsubmit=e=>{e.preventDefault();const o=formObj(e.target);if(!o.title.trim()){$("f_title").focus();return}upsert("events",{id:ev.id,...o});closeSheet()}}
+
+/* regalos */
+function renderGifts(){const G=S.gifts,owe=G.filter(g=>!g.thanked).length,val=G.reduce((s,g)=>s+num(g.value),0);
+ $("rStats").innerHTML=stat("Regalos recibidos",G.length,"")+stat("Falta agradecer",owe,owe?"tarjetas por mandar":"¡todas listas!")+stat("Valor aproximado",fmt(val),"en efectivo y regalos");
+ const L=G.filter(g=>S.gf==="all"||(S.gf==="owe"?!g.thanked:g.thanked)).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ $("rList").innerHTML=L.length?L.map(g=>`<button class="g${g.thanked?" ok":""}" data-gift="${esc(g.id)}"><h3><span>${esc(g.from)}</span><span class="money" style="font-size:17px">${num(g.value)?fmt(num(g.value)):""}</span></h3><div class="meta" style="margin:0">${esc(g.gift||"")}</div>
+  <span class="tag ${g.thanked?"yes":"late"}">${g.thanked?"Agradecido":"Falta agradecer"}</span>${g.date?`<span class="tag">${esc(fdate(g.date))}</span>`:""}${g.occasion?`<span class="tag">${esc(g.occasion)}</span>`:""}</button>`).join("")
+  :`<div class="empty" style="grid-column:1/-1">${G.length?"Nada en esta vista.":"Anoten aquí cada regalo de la despedida, la boda o por correo para no olvidar ningún agradecimiento."}</div>`;
+ const mr=$("masReg");if(mr)mr.textContent=G.length?`${G.length} regalos · ${owe} por agradecer`:"";}
+function giftForm(g){g=g||{id:uid(),date:todayS(),thanked:false};const isNew=!S.gifts.some(x=>x.id===g.id);
+ openSheet(`<form id="gif" class="f"><h2 class="w" style="margin:0 0 4px">${isNew?"Nuevo regalo":"Editar regalo"}</h2>
+ <div class="w"><label for="f_from">De parte de</label><input id="f_from" name="from" list="gNames" value="${esc(g.from||"")}"><datalist id="gNames">${S.guests.map(x=>`<option value="${esc(x.name)}">`).join("")}</datalist></div>
+ ${fld("gift","Regalo",g.gift,"text",'class="w"')}${fld("value","Valor aproximado (USD)",g.value,"number")}${fld("date","Fecha en que llegó",g.date,"date")}
+ ${sel("occasion","Ocasión",g.occasion||"",[["","—"],["Despedida","Despedida / shower"],["Compromiso","Compromiso"],["Boda","Boda"],["Mesa de regalos","Mesa de regalos"]])}
+ <div style="align-self:end">${chk("thanked","Ya le mandamos las gracias",g.thanked)}</div>
+ <div class="w"><label for="f_notes">Notas</label><textarea id="f_notes" name="notes">${esc(g.notes)}</textarea></div>
+ <div class="w row" style="justify-content:space-between"><div>${isNew?"":`<button type="button" class="btn danger" id="del">Eliminar</button>`}</div>
+ <div class="row"><button type="button" class="btn ghost" id="cancel">Cancelar</button><button class="btn">Guardar</button></div></div></form>`);
+ wireDel(()=>remove("gifts",g.id));
+ $("gif").onsubmit=e=>{e.preventDefault();const o=formObj(e.target);if(!o.from.trim()){$("f_from").focus();return}upsert("gifts",{id:g.id,...o,value:num(o.value)});closeSheet()}}
+
+/* eventos de las secciones nuevas */
+$("addTask").onclick=()=>taskForm();
+$("seedTasks").onclick=()=>{const n=seedTasks();$("seedTasks").textContent=n?`Se agregaron ${n} tareas`:"Ya están todas";setTimeout(()=>$("seedTasks").textContent="Cargar tareas sugeridas",3000)};
+$("tList").onclick=e=>{const d=e.target.closest("[data-tdone]");if(d){const t=S.tasks.find(x=>x.id===d.dataset.tdone);if(t){t.done=!t.done;upsert("tasks",t)}return}const c=e.target.closest("[data-task]");if(c)taskForm(S.tasks.find(x=>x.id===c.dataset.task))};
+const segWire=(id,key,fn)=>{$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;S[key]=b.dataset.v;for(const x of $(id).children)x.setAttribute("aria-pressed",x===b);fn()}};
+segWire("fTask","tf",renderTasks);segWire("fWho","who",renderTasks);segWire("fGift","gf",renderGifts);
+$("ovNext").onclick=e=>{const b=e.target.closest("[data-nk]");if(!b)return;const id=b.dataset.nid;
+ if(b.dataset.nk==="task")taskForm(S.tasks.find(x=>x.id===id));else if(b.dataset.nk==="vend")vendorForm(S.vendors.find(x=>x.id===id));else itemForm(S.items.find(x=>x.id===id))};
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){tab(g.dataset.go);scrollTo(0,0)}});
+$("addTable").onclick=()=>tableForm();
+$("autoSeat").onclick=()=>{const n=autoSeat();$("autoSeat").textContent=n?`Se sentaron ${n} personas`:"Todos ya tienen mesa";setTimeout(()=>$("autoSeat").textContent="Acomodar por grupo",3000)};
+$("mList").onclick=e=>{const c=e.target.closest("[data-tb]");if(c)tableForm(S.tables.find(x=>x.id===c.dataset.tb))};
+$("addEv").onclick=()=>eventForm();
+$("dList").onclick=e=>{const c=e.target.closest("[data-ev]");if(c)eventForm(S.events.find(x=>x.id===c.dataset.ev))};
+$("copyDay").onclick=async()=>{const E=S.events.slice().sort((a,b)=>tkey(a.time).localeCompare(tkey(b.time)));
+ const txt="Boda Luis y Erika"+(S.settings.date?" · "+new Date(S.settings.date+"T12:00").toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"")+"\n\n"+E.map(e=>`${e.time||"--:--"}  ${e.title}${e.place?" ("+e.place+")":""}${e.who?" · "+e.who:""}`).join("\n");
+ try{await navigator.clipboard.writeText(txt);$("copyDay").textContent="¡Copiado! Pégalo en WhatsApp"}catch(e){$("copyDay").textContent="No se pudo copiar"}setTimeout(()=>$("copyDay").textContent="Copiar horario",3000)};
+$("addGift").onclick=()=>giftForm();
+$("rList").onclick=e=>{const c=e.target.closest("[data-gift]");if(c)giftForm(S.gifts.find(x=>x.id===c.dataset.gift))};
+
 /* ---------- eventos ---------- */
-function tab(t){for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-selected",b.dataset.t===t);for(const s of document.querySelectorAll("main>section"))s.hidden=s.id!==t;try{localStorage.setItem(LS+"tab",t)}catch(e){}}
+function tab(t){if(!document.getElementById(t))t="resumen";const nt=["mesas","dia","regalos"].includes(t)?"mas":t;for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-selected",b.dataset.t===nt);for(const s of document.querySelectorAll("main>section"))s.hidden=s.id!==t;try{localStorage.setItem(LS+"tab",t)}catch(e){}}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b){tab(b.dataset.t);scrollTo(0,0)}};
 $("addGuest").onclick=()=>{S.grp=null;guestForm()};
 for(const id of ["gStats","ovGuests","vStats"])$(id).onclick=e=>{const b=e.target.closest("[data-grp]");if(b)openGroup(b.dataset.grp)};
@@ -551,7 +779,7 @@ function decorate(g){Object.defineProperty(g,"nights",{value:()=>{if(!g.checkIn|
 
 /* ---------- inicio ---------- */
 /* buscar versión nueva (evita que el teléfono se quede con una copia vieja) */
-const APPV="2026-11-28n";
+const APPV="2026-11-29a";
 fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV="([^"]+)"/);
  if(m&&m[1]!==APPV){let k="";try{k=sessionStorage.getItem(LS+"rv")}catch(e){}if(k!==m[1]){try{sessionStorage.setItem(LS+"rv",m[1])}catch(e){}location.reload()}}}).catch(()=>{});
 try{const P=JSON.parse(localStorage.getItem(LS+"prefs")||"{}");tab(P.start||localStorage.getItem(LS+"tab")||"resumen")}catch(e){tab("resumen")}
@@ -578,12 +806,12 @@ function settings(){openSheet(`<div class="f"><h2 class="w" style="margin:0">Aju
  <fieldset><legend>Vista</legend>
   <div class="w"><label>Apariencia</label>${segH("theme",[["","Automática"],["light","Clara"],["dark","Oscura"]])}</div>
   <div class="w"><label>Tamaño de letra</label>${segH("size",[["","Normal"],["big","Grande"],["xl","Muy grande"]])}</div>
-  <div class="w"><label>Pestaña al abrir la app</label>${selH("start",[["","La última usada"],["resumen","Resumen"],["invitados","Invitados"],["proveedores","Proveedores"],["presupuesto","Presupuesto"]])}</div>
+  <div class="w"><label>Pestaña al abrir la app</label>${selH("start",[["","La última usada"],["resumen","Resumen"],["invitados","Invitados"],["tareas","Tareas"],["proveedores","Proveedores"],["presupuesto","Presupuesto"]])}</div>
   <div class="w"><label>Orden de la lista de invitados</label>${selH("sort",[["name","Por nombre"],["si","Confirmados primero"],["travel","Los que viajan primero"],["group","Por grupo"]])}</div>
   <p class="w note" style="margin:0">Estos ajustes de vista son solo para este teléfono; no cambian lo que ven los demás.</p></fieldset>
  <fieldset><legend>Boda</legend>
   <div class="w"><label for="setDate">Fecha de la boda</label><input type="date" id="setDate" value="${esc(S.settings.date||"")}"></div></fieldset>
- <p class="w note" style="margin:0">Versión 14 · 28 nov</p></div>`);
+ <p class="w note" style="margin:0">Versión 15 · 29 nov</p></div>`);
  $("setDate").onchange=e=>{S.settings.date=e.target.value;saveSettings()};
  for(const sg of $("sheet").querySelectorAll("[data-pref]"))sg.onclick=e=>{const b=e.target.closest("button");if(!b)return;PREF[sg.dataset.pref]=b.dataset.v;for(const x of sg.children)x.setAttribute("aria-pressed",x===b);savePrefs()};
  for(const el of $("sheet").querySelectorAll("[data-psel]"))el.onchange=()=>{PREF[el.dataset.psel]=el.value;savePrefs()};
@@ -607,6 +835,7 @@ function start(){
   db.collection("items").onSnapshot({includeMetadataChanges:true},s=>{S.items=s.docs.map(x=>({...x.data(),id:x.id}));render();done("i",s)},fail);
   db.collection("files").onSnapshot({includeMetadataChanges:true},s=>{S.files=s.docs.map(x=>({...x.data(),id:x.id}));renderVendors();drawFiles()},()=>{});
   db.collection("vendors").onSnapshot({includeMetadataChanges:true},s=>{S.vendors=s.docs.map(x=>({...x.data(),id:x.id}));render();done("v",s)},fail);
+  for(const k of ["tasks","tables","events","gifts"])db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(x=>({...x.data(),id:x.id}));render()},()=>{});
   db.doc("settings/main").onSnapshot({includeMetadataChanges:true},s=>{S.settings=s.exists?JSON.parse(JSON.stringify(s.data())):{};render();done("s",s)},fail);
  }).catch(e=>{$("status").textContent="No se pudo iniciar sesión ("+(e&&e.code||"")+"). ¿Está activado el acceso anónimo en Firebase?"});
 }
