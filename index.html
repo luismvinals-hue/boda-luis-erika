@@ -169,7 +169,7 @@ nav .sm{display:none}
    <div class="hero-orn" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 21s-7-4.5-9.3-9A5.2 5.2 0 0 1 12 6.3 5.2 5.2 0 0 1 21.3 12C19 16.5 12 21 12 21z" fill="currentColor"/></svg><i></i></div>
    <div class="hero-c" id="heroC"></div>
   </div></div>
-  <h2>Próximas fechas</h2>
+  <h2>Tareas pendientes y próximas fechas</h2>
   <div id="ovNext"></div>
   <h2>Tareas</h2>
   <div class="grid" id="ovTasks"></div>
@@ -275,7 +275,7 @@ nav .sm{display:none}
   <div class="cards" id="rList"></div>
  </section>
  <p class="status" id="status">Conectando…</p>
- <p class="status" style="margin-top:4px">Versión 15.1 · 29 nov</p>
+ <p class="status" style="margin-top:4px">Versión 15.2 · 29 nov</p>
 </main>
 
 <div class="ov" id="gate" hidden><div class="sheet"><form id="gateF" class="f"><h2 class="w" style="margin:0">Bienvenidos</h2>
@@ -604,7 +604,9 @@ function wireDel(fn,msg){$("cancel").onclick=closeSheet;const d=$("del");if(!d)r
 /* ---------- NUEVO: tareas, mesas, el día, regalos ---------- */
 const MEALS=[["","Sin elegir"],["carne","Carne"],["pollo","Pollo"],["pescado","Pescado"],["vegetariano","Vegetariano"],["infantil","Menú infantil"]];
 const MEALN=Object.fromEntries(MEALS.filter(m=>m[0]));
-const WHO=[["","Sin asignar"],["Luis","Luis"],["Erika","Erika"],["Ambos","Luis y Erika"],["Vanessa","Vanessa"]];
+const WHO=[["","Sin asignar"],["Luis","Luis"],["Erika","Erika"],["Ambos","Luis y Erika"],["Vanessa","Vanessa"],["LuisVanessa","Luis y Vanessa"],["ErikaVanessa","Erika y Vanessa"]];
+const WHON=Object.fromEntries(WHO.filter(w=>w[0]));
+const whoHas=(w,p)=>w===p||(w==="Ambos"&&(p==="Luis"||p==="Erika"))||(w==="LuisVanessa"&&(p==="Luis"||p==="Vanessa"))||(w==="ErikaVanessa"&&(p==="Erika"||p==="Vanessa"));
 const todayS=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const addDays=(ds,n)=>{const d=new Date(ds+"T12:00");d.setDate(d.getDate()+Math.round(n));return d.toISOString().slice(0,10)};
 const wDate=()=>S.settings.date||addDays(todayS(),365);
@@ -626,7 +628,7 @@ function seedTasks(){const w=wDate(),have=new Set(S.tasks.map(t=>t.title)),add=[
 const MES=d=>{const x=new Date(d+"T12:00").toLocaleDateString("es",{month:"long",year:"numeric"});return x.charAt(0).toUpperCase()+x.slice(1)};
 function taskRow(t){const late=!t.done&&t.due&&t.due<todayS();
  return `<div class="tk${t.done?" dn":""}"><button class="cb" data-tdone="${esc(t.id)}" aria-pressed="${!!t.done}" aria-label="Marcar como hecha">${t.done?"✓":""}</button>
- <button class="tb" data-task="${esc(t.id)}"><b>${esc(t.title)}</b><br>${t.due?`<span class="tag${late?" late":""}">${late?"Atrasada · ":""}${esc(fdate(t.due))}</span>`:""}${t.who?`<span class="tag who">${esc(t.who==="Ambos"?"Luis y Erika":t.who)}</span>`:""}${t.notes?`<span class="note"> · ${esc(t.notes)}</span>`:""}</button></div>`}
+ <button class="tb" data-task="${esc(t.id)}"><b>${esc(t.title)}</b><br>${t.due?`<span class="tag${late?" late":""}">${late?"Atrasada · ":""}${esc(fdate(t.due))}</span>`:""}${t.who?`<span class="tag who">${esc(WHON[t.who]||t.who)}</span>`:""}${t.notes?`<span class="note"> · ${esc(t.notes)}</span>`:""}</button></div>`}
 function renderTasks(){const T=S.tasks,td=todayS(),done=T.filter(t=>t.done).length,late=T.filter(t=>!t.done&&t.due&&t.due<td).length;
  const mo=td.slice(0,7),thisM=T.filter(t=>!t.done&&t.due&&t.due.slice(0,7)===mo).length;
  const pct=T.length?Math.round(done/T.length*100):0;
@@ -634,7 +636,7 @@ function renderTasks(){const T=S.tasks,td=todayS(),done=T.filter(t=>t.done).leng
  const av=`<button type="button" class="stat tap" data-grp="tAll" style="grid-column:1/-1"><small>Avance · ${pct}%</small><div class="bar sbar"><i style="width:${pct}%"></i></div><em>Ver todas las tareas ›</em></button>`;
  $("tStats").innerHTML=st;$("ovTasks").innerHTML=st+av;
  if(!T.length){$("tList").innerHTML=`<div class="empty">No hay tareas todavía. Toquen "Cargar tareas sugeridas" para empezar con la lista típica de una boda, fechada desde su día.</div>`;return}
- const L=T.filter(t=>(S.tf==="all"||(S.tf==="done"?t.done:!t.done))&&(!S.who||t.who===S.who||(t.who==="Ambos"&&(S.who==="Luis"||S.who==="Erika")))).sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"));
+ const L=T.filter(t=>(S.tf==="all"||(S.tf==="done"?t.done:!t.done))&&(!S.who||whoHas(t.who,S.who))).sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"));
  if(!L.length){$("tList").innerHTML=`<div class="empty">Nada en esta vista.</div>`;return}
  const grp=[];for(const t of L){const k=!t.done&&t.due&&t.due<td?"late":(t.due||"").slice(0,7)||"sin";let g=grp.find(x=>x.k===k);if(!g)grp.push(g={k,ts:[]});g.ts.push(t)}
  grp.sort((a,b)=>a.k==="late"?-1:b.k==="late"?1:a.k.localeCompare(b.k));
@@ -651,12 +653,12 @@ function taskForm(t){t=t||{id:uid(),who:"",done:false};const isNew=!S.tasks.some
 
 /* próximas fechas en Resumen */
 function renderNext(){const td=todayS(),lim=addDays(td,45),out=[];
- for(const t of S.tasks)if(!t.done&&t.due&&t.due<=lim)out.push({d:t.due,t:t.title,s:"Tarea"+(t.who?" · "+(t.who==="Ambos"?"Luis y Erika":t.who):""),k:"task",id:t.id});
+ for(const t of S.tasks)if(!t.done)out.push({d:t.due||"9999-12-31",nd:!t.due,t:t.title,s:"Tarea"+(t.who?" · "+(WHON[t.who]||t.who):""),k:"task",id:t.id});
  for(const v of S.vendors)if(v.next&&v.status!=="descartado"&&v.next<=addDays(td,60)&&v.next>=addDays(td,-14))out.push({d:v.next,t:v.name,s:"Cita o pago · "+((VKN[v.kind]||VKN.otro)[1])+(v.status==="contratado"&&num(v.quote)>num(v.paid)?" · saldo "+fmtU(num(v.quote)-num(v.paid)):""),k:"vend",id:v.id});
  for(const i of S.items)if(i.due&&num(i.actual)>num(i.paid)&&i.due<=addDays(td,60))out.push({d:i.due,t:i.name,s:"Pago de "+fmtU(num(i.actual)-num(i.paid)),k:"item",id:i.id});
- out.sort((a,b)=>a.d.localeCompare(b.d));const sh=out.slice(0,8);
- $("ovNext").innerHTML=sh.length?sh.map(x=>{const d=new Date(x.d+"T12:00");return `<button class="nx${x.d<td?" late":""}" data-nk="${x.k}" data-nid="${esc(x.id)}"><span class="d">${esc(d.toLocaleDateString("es",{month:"short"}))}<b>${d.getDate()}</b></span><span class="tx">${esc(x.t)}<small>${x.d<td?"Atrasada · ":""}${esc(x.s)}</small></span></button>`}).join("")+(out.length>8?`<p class="note">y ${out.length-8} más en Tareas y Proveedores.</p>`:"")
-  :`<div class="empty" style="margin-top:0">Nada pendiente en las próximas semanas.</div>`}
+ out.sort((a,b)=>a.d.localeCompare(b.d));
+ $("ovNext").innerHTML=out.length?out.map(x=>{const d=new Date(x.d+"T12:00");return `<button class="nx${!x.nd&&x.d<td?" late":""}" data-nk="${x.k}" data-nid="${esc(x.id)}"><span class="d">${x.nd?"Sin<b>—</b>fecha":`${esc(d.toLocaleDateString("es",{month:"short"}))}<b>${d.getDate()}</b>${d.getFullYear()!==new Date().getFullYear()?esc(String(d.getFullYear())):""}`}</span><span class="tx">${esc(x.t)}<small>${!x.nd&&x.d<td?"Atrasada · ":""}${esc(x.s)}</small></span></button>`}).join("")
+  :`<div class="empty" style="margin-top:0">No hay tareas pendientes ni pagos en las próximas semanas.</div>`}
 
 /* mesas */
 function renderTables(){const P0=people(),valid=new Set(P0.map(p=>p.key));for(const t of S.tables)t.people=(t.people||[]).filter(k=>valid.has(k));const P=P0,seated=P.filter(p=>seatOf(p.key)).length,cap=S.tables.reduce((s,t)=>s+num(t.cap),0);
@@ -793,7 +795,7 @@ function decorate(g){Object.defineProperty(g,"nights",{value:()=>{if(!g.checkIn|
 
 /* ---------- inicio ---------- */
 /* buscar versión nueva (evita que el teléfono se quede con una copia vieja) */
-const APPV="2026-11-29b";
+const APPV="2026-11-29c";
 fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV="([^"]+)"/);
  if(m&&m[1]!==APPV){let k="";try{k=sessionStorage.getItem(LS+"rv")}catch(e){}if(k!==m[1]){try{sessionStorage.setItem(LS+"rv",m[1])}catch(e){}location.reload()}}}).catch(()=>{});
 try{const P=JSON.parse(localStorage.getItem(LS+"prefs")||"{}");tab(P.start||localStorage.getItem(LS+"tab")||"resumen")}catch(e){tab("resumen")}
@@ -825,7 +827,7 @@ function settings(){openSheet(`<div class="f"><h2 class="w" style="margin:0">Aju
   <p class="w note" style="margin:0">Estos ajustes de vista son solo para este teléfono; no cambian lo que ven los demás.</p></fieldset>
  <fieldset><legend>Boda</legend>
   <div class="w"><label for="setDate">Fecha de la boda</label><input type="date" id="setDate" value="${esc(S.settings.date||"")}"></div></fieldset>
- <p class="w note" style="margin:0">Versión 15.1 · 29 nov</p></div>`);
+ <p class="w note" style="margin:0">Versión 15.2 · 29 nov</p></div>`);
  $("setDate").onchange=e=>{S.settings.date=e.target.value;saveSettings()};
  for(const sg of $("sheet").querySelectorAll("[data-pref]"))sg.onclick=e=>{const b=e.target.closest("button");if(!b)return;PREF[sg.dataset.pref]=b.dataset.v;for(const x of sg.children)x.setAttribute("aria-pressed",x===b);savePrefs()};
  for(const el of $("sheet").querySelectorAll("[data-psel]"))el.onchange=()=>{PREF[el.dataset.psel]=el.value;savePrefs()};
