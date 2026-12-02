@@ -388,7 +388,7 @@ function vCard(v,kind){const SL=Object.fromEntries(VST);const due=num(v.quote)-n
   <span class="tag st-${esc(v.status)}">${esc(SL[v.status]||"Buscando")}</span>${v.contract?`<span class="tag">Contrato firmado</span>`:""}${v.next?`<span class="tag">${esc(fdate(v.next))}</span>`:""}
   ${v.status==="contratado"&&due>0?`<div class="meta money">Falta por pagar: ${fmt(due)}</div>`:""}
   ${v.contact||v.phone?`<div class="meta">${esc([v.contact,v.phone].filter(Boolean).join(" · "))}</div>`:""}
-  ${fl.length?`<div class="vfiles">${fl.map(f=>`<button type="button" class="vfile" data-vf="${esc(f.id)}" aria-label="Abrir ${esc(f.name)}"><span class="vfk">${/^image\//.test(f.type)?"🖼️":"📄"} ${esc(FK[f.kind]||"Archivo")}</span><span class="vfn">${esc(f.name)}</span></button>`).join("")}</div>`:""}</div>`}
+  ${fl.length?`<div class="vfiles">${fl.map(f=>`<button type="button" class="vfile" data-vf="${esc(f.id)}" aria-label="Abrir ${esc(f.name)}"><span class="vfk">${fIcon(f)} ${esc(FK[f.kind]||"Archivo")}</span><span class="vfn">${esc(f.name)}</span></button>`).join("")}</div>`:""}</div>`}
 function vFileClick(e,back){const b=e.target.closest("[data-vf]");if(!b)return false;e.stopPropagation();const f=S.files.find(x=>x.id===b.dataset.vf);if(f){S.back=back||null;viewFile(f)}return true}
 function openVGroup(k){const G=VGRP[k];S.grp=k;S.inGroup=true;
  let list=S.vendors.filter(G[1]);list.sort(k==="vDates"?(a,b)=>a.next.localeCompare(b.next):k==="vToPay"?(a,b)=>(num(b.quote)-num(b.paid))-(num(a.quote)-num(a.paid)):(a,b)=>(a.name||"").localeCompare(b.name||""));
@@ -550,17 +550,25 @@ function itemForm(it,cat){
   upsert("items",{id:it.id,...o,actual:num(o.actual),paid:num(o.paid)});S.open[o.cat]=true;closeSheet();render()};
 }
 /* ---------- archivos de proveedores (se guardan en la base de datos en pedazos) ---------- */
-const FKIND=[["propuesta","Propuesta"],["factura","Factura"],["recibo","Recibo de pago"],["contrato","Contrato"],["otro","Otro"]];
+const FKIND=[["propuesta","Propuesta"],["factura","Factura"],["recibo","Recibo de pago"],["contrato","Contrato"],["video","Video de muestra"],["otro","Otro"]];
+const ytId=u=>{const m=String(u||"").match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);return m?m[1]:""};
+const isLink=f=>f&&f.type==="link";
+const fIcon=f=>isLink(f)?(ytId(f.url)?"▶️":"🔗"):/^image\//.test(f.type)?"🖼️":"📄";
+const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}};
+const EXT={doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",xls:"application/vnd.ms-excel",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",ppt:"application/vnd.ms-powerpoint",pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation",csv:"text/csv",txt:"text/plain",rtf:"application/rtf",pdf:"application/pdf",pages:"application/vnd.apple.pages",numbers:"application/vnd.apple.numbers",key:"application/vnd.apple.keynote",zip:"application/zip",mp4:"video/mp4",mov:"video/quicktime"};
+const typeOf=f=>f.type||EXT[(f.name.split(".").pop()||"").toLowerCase()]||"application/octet-stream";
 const CH=700000,MAXB=15*1024*1024;
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
 function drawFiles(){const box=$("filesBox");if(!box||!S.fileVendor)return;const v=S.fileVendor,isNew=!S.vendors.some(x=>x.id===v.id);
  if(!db){box.innerHTML=`<p class="note" style="margin:0">Los archivos necesitan conexión con la nube.</p>`;return}
  if(isNew){box.innerHTML=`<p class="note" style="margin:0">Guarda el proveedor primero y luego ábrelo otra vez para adjuntar propuestas, facturas o recibos.</p>`;return}
  const fl=S.files.filter(f=>f.v===v.id).sort((a,b)=>(b.at||"").localeCompare(a.at||""));const FK=Object.fromEntries(FKIND);
- box.innerHTML=`${fl.length?`<ul class="files">${fl.map(f=>`<li><button type="button" class="fopen" data-f="${esc(f.id)}"><b>${esc(f.name)}</b><span class="note"><span class="tag">${esc(FK[f.kind]||"Otro")}</span> ${esc(kb(f.size||0))} · ${esc(fdate((f.at||"").slice(0,10)))}</span></button><button type="button" class="fdel" data-fd="${esc(f.id)}" aria-label="Eliminar archivo">Eliminar</button></li>`).join("")}</ul>`:`<p class="note" style="margin:0 0 8px">Todavía no hay archivos. Sube aquí las propuestas, facturas y recibos que mande este proveedor.</p>`}
+ box.innerHTML=`${fl.length?`<ul class="files">${fl.map(f=>`<li><button type="button" class="fopen" data-f="${esc(f.id)}"><b>${esc(f.name)}</b><span class="note"><span class="tag">${fIcon(f)} ${esc(FK[f.kind]||"Otro")}</span> ${esc(isLink(f)?hostOf(f.url):kb(f.size||0))} · ${esc(fdate((f.at||"").slice(0,10)))}</span></button><button type="button" class="fdel" data-fd="${esc(f.id)}" aria-label="Eliminar">Eliminar</button></li>`).join("")}</ul>`:`<p class="note" style="margin:0 0 8px">Todavía no hay archivos. Sube aquí las propuestas, facturas y recibos que mande este proveedor, o pega el link de un video de muestra.</p>`}
  <div class="row"><select id="fKind" style="flex:1 1 150px">${FKIND.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join("")}</select>
- <label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer">+ Subir archivo<input type="file" id="fIn" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt" style="position:absolute;width:1px;height:1px;opacity:0"></label></div>
- <div class="note" id="fMsg">PDF, fotos o documentos de hasta 15 MB. Todos los que usan la app los pueden ver.</div>`;
+ <label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer">+ Subir archivo<input type="file" id="fIn" multiple style="position:absolute;width:1px;height:1px;opacity:0"></label></div>
+ <div class="row" style="margin-top:8px"><input id="lUrl" type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="Pega un link de YouTube u otra página" style="flex:1 1 200px"><input id="lName" type="text" placeholder="Nombre (opcional)" style="flex:1 1 140px"><button type="button" class="btn ghost" id="lAdd">+ Añadir link</button></div>
+ <div class="note" id="fMsg">Fotos, PDF, Word, Excel, PowerPoint u otros documentos de hasta 15 MB, y links de YouTube. Todos los que usan la app los pueden ver.</div>`;
+ $("lAdd").onclick=()=>addLink(v,$("lUrl").value,$("lName").value,$("fKind").value);$("lUrl").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("lAdd").click()}};
  $("fIn").onchange=async e=>{const files=[...e.target.files];e.target.value="";for(const f of files)await upFile(v,f,$("fKind").value)};
  box.onclick=e=>{const o=e.target.closest("[data-f]");if(o){const f=S.files.find(x=>x.id===o.dataset.f);const keep={...v,...formObj($("vf"))};S.back=()=>vendorForm(keep);viewFile(f);return}
   const d=e.target.closest("[data-fd]");if(d){if(d.dataset.sure){const f=S.files.find(x=>x.id===d.dataset.fd);if(f)delFile(f)}else{d.dataset.sure=1;d.textContent="¿Seguro? Toca otra vez"}}};}
@@ -572,15 +580,21 @@ async function upFile(v,file,kind){const msg=t=>{const m=$("fMsg");if(m)m.textCo
  try{const f2=await shrink(file);if(f2.size>MAXB){msg(`"${file.name}" pesa ${kb(f2.size)}; el máximo es 15 MB.`);return}
   const data=await b64(f2),n=Math.ceil(data.length/CH)||1,id=uid();
   for(let i=0;i<n;i++){msg(`Subiendo "${file.name}"… ${Math.round(i/n*100)}%`);await db.collection("chunks").doc(id+"_"+i).set({f:id,i,d:data.slice(i*CH,(i+1)*CH)})}
-  await db.collection("files").doc(id).set({v:v.id,name:file.name,type:f2.type||"application/octet-stream",size:f2.size,kind,n,at:new Date().toISOString()});
+  await db.collection("files").doc(id).set({v:v.id,name:file.name,type:typeOf(f2),size:f2.size,kind,n,at:new Date().toISOString()});
   msg(`"${file.name}" se subió.`)}catch(e){msg("No se pudo subir el archivo: "+(e&&(e.code||e.message)||"error"))}}
-async function delFile(f){try{await db.collection("files").doc(f.id).delete();for(let i=0;i<(f.n||1);i++)await db.collection("chunks").doc(f.id+"_"+i).delete()}catch(e){err(e)}}
-async function viewFile(f){if(!f)return;openSheet(`<h2 style="margin:0">${esc(f.name)}</h2><p class="note" id="vMsg">Abriendo…</p><div id="vBody"></div>`);
+async function addLink(v,url,name,kind){const msg=t=>{const m=$("fMsg");if(m)m.textContent=t};url=String(url||"").trim();if(url&&!/^https?:\/\//i.test(url))url="https://"+url;
+ try{new URL(url)}catch(e){msg("Pega un link completo, por ejemplo https://youtu.be/…");if($("lUrl"))$("lUrl").focus();return}
+ const yt=ytId(url);if(yt&&kind==="propuesta")kind="video";
+ try{await db.collection("files").doc(uid()).set({v:v.id,name:String(name||"").trim()||(yt?"Video de YouTube":hostOf(url)),type:"link",url,kind,n:0,size:0,at:new Date().toISOString()});if($("lUrl"))$("lUrl").value="";if($("lName"))$("lName").value="";msg("Link guardado.")}catch(e){msg("No se pudo guardar el link: "+(e&&(e.code||e.message)||"error"))}}
+async function delFile(f){try{await db.collection("files").doc(f.id).delete();if(!isLink(f))for(let i=0;i<(f.n||1);i++)await db.collection("chunks").doc(f.id+"_"+i).delete()}catch(e){err(e)}}
+async function viewFile(f){if(!f)return;if(isLink(f)){const yt=ytId(f.url);if(!yt){window.open(f.url,"_blank","noopener");if(S.back){const b=S.back;S.back=null;b()}return}
+ openSheet(`<h2 style="margin:0">${esc(f.name)}</h2><p class="note"><a href="${esc(f.url)}" target="_blank" rel="noopener">Abrir en YouTube</a></p><div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/${yt}?playsinline=1&rel=0" title="${esc(f.name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>`);return}
+ openSheet(`<h2 style="margin:0">${esc(f.name)}</h2><p class="note" id="vMsg">Abriendo…</p><div id="vBody"></div>`);
  try{const parts=[];for(let i=0;i<(f.n||1);i++){const d=await db.collection("chunks").doc(f.id+"_"+i).get();if(!d.exists)throw new Error("falta una parte del archivo");parts.push(d.data().d);if($("vMsg"))$("vMsg").textContent=`Abriendo… ${Math.round((i+1)/(f.n||1)*100)}%`}
   const bin=atob(parts.join("")),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
-  const url=URL.createObjectURL(new Blob([u8],{type:f.type}));if(!$("vBody"))return;
+  const url=URL.createObjectURL(new Blob([u8],{type:typeOf(f)}));if(!$("vBody"))return;
   $("vMsg").innerHTML=`${esc(kb(f.size||0))} · <a href="${url}" target="_blank" rel="noopener">Abrir en pantalla completa</a> · <a href="${url}" download="${esc(f.name)}">Descargar</a>`;
-  $("vBody").innerHTML=/^image\//.test(f.type)?`<img src="${url}" alt="${esc(f.name)}" style="width:100%;border-radius:12px">`:f.type==="application/pdf"?`<iframe src="${url}" title="${esc(f.name)}" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:12px"></iframe>`:`<p class="note">Este tipo de archivo no se puede mostrar aquí; usa "Abrir en pantalla completa" o "Descargar".</p>`}
+  $("vBody").innerHTML=/^image\//.test(f.type)?`<img src="${url}" alt="${esc(f.name)}" style="width:100%;border-radius:12px">`:f.type==="application/pdf"?`<iframe src="${url}" title="${esc(f.name)}" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:12px"></iframe>`:`<p class="note">Este tipo de documento no se puede mostrar dentro de la app. Toca "Abrir en pantalla completa" para verlo, o "Descargar" para guardarlo en tu teléfono.</p>`}
  catch(e){if($("vMsg"))$("vMsg").textContent="No se pudo abrir el archivo: "+(e&&(e.code||e.message)||"error")}}
 function vendorForm(v,kind){
  v=v||{id:uid(),kind:kind||"foto",status:"buscando"};const isNew=!S.vendors.some(x=>x.id===v.id);
