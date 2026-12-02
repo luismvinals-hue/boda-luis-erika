@@ -559,15 +559,16 @@ const EXT={doc:"application/msword",docx:"application/vnd.openxmlformats-officed
 const typeOf=f=>f.type||EXT[(f.name.split(".").pop()||"").toLowerCase()]||"application/octet-stream";
 const CH=700000,MAXB=15*1024*1024;
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
-function drawFiles(){const box=$("filesBox");if(!box||!S.fileVendor)return;const v=S.fileVendor,isNew=!S.vendors.some(x=>x.id===v.id);
+function drawFiles(){const box=$("filesBox");if(!box||!S.fileVendor)return;const keepU=$("lUrl")?$("lUrl").value:"",keepN=$("lName")?$("lName").value:"",keepK=$("fKind")?$("fKind").value:"";const v=S.fileVendor,isNew=!S.vendors.some(x=>x.id===v.id);
  if(!db){box.innerHTML=`<p class="note" style="margin:0">Los archivos necesitan conexión con la nube.</p>`;return}
  if(isNew){box.innerHTML=`<p class="note" style="margin:0">Guarda el proveedor primero y luego ábrelo otra vez para adjuntar propuestas, facturas o recibos.</p>`;return}
  const fl=S.files.filter(f=>f.v===v.id).sort((a,b)=>(b.at||"").localeCompare(a.at||""));const FK=Object.fromEntries(FKIND);
  box.innerHTML=`${fl.length?`<ul class="files">${fl.map(f=>`<li><button type="button" class="fopen" data-f="${esc(f.id)}"><b>${esc(f.name)}</b><span class="note"><span class="tag">${fIcon(f)} ${esc(FK[f.kind]||"Otro")}</span> ${esc(isLink(f)?hostOf(f.url):kb(f.size||0))} · ${esc(fdate((f.at||"").slice(0,10)))}</span></button><button type="button" class="fdel" data-fd="${esc(f.id)}" aria-label="Eliminar">Eliminar</button></li>`).join("")}</ul>`:`<p class="note" style="margin:0 0 8px">Todavía no hay archivos. Sube aquí las propuestas, facturas y recibos que mande este proveedor, o pega el link de un video de muestra.</p>`}
  <div class="row"><select id="fKind" style="flex:1 1 150px">${FKIND.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join("")}</select>
  <label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer">+ Subir archivo<input type="file" id="fIn" multiple style="position:absolute;width:1px;height:1px;opacity:0"></label></div>
- <div class="row" style="margin-top:8px"><input id="lUrl" type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="Pega un link de YouTube u otra página" style="flex:1 1 200px"><input id="lName" type="text" placeholder="Nombre (opcional)" style="flex:1 1 140px"><button type="button" class="btn ghost" id="lAdd">+ Añadir link</button></div>
+ <div class="row" style="margin-top:8px"><input id="lUrl" type="text" inputmode="url" enterkeyhint="done" autocapitalize="off" autocorrect="off" placeholder="Pega un link de YouTube u otra página" style="flex:1 1 200px"><input id="lName" type="text" placeholder="Nombre (opcional)" style="flex:1 1 140px"><button type="button" class="btn ghost" id="lAdd">+ Añadir link</button></div>
  <div class="note" id="fMsg">Fotos, PDF, Word, Excel, PowerPoint u otros documentos de hasta 15 MB, y links de YouTube. Todos los que usan la app los pueden ver.</div>`;
+ $("lUrl").value=keepU;$("lName").value=keepN;if(keepK)$("fKind").value=keepK;
  $("lAdd").onclick=()=>addLink(v,$("lUrl").value,$("lName").value,$("fKind").value);$("lUrl").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("lAdd").click()}};
  $("fIn").onchange=async e=>{const files=[...e.target.files];e.target.value="";for(const f of files)await upFile(v,f,$("fKind").value)};
  box.onclick=e=>{const o=e.target.closest("[data-f]");if(o){const f=S.files.find(x=>x.id===o.dataset.f);const keep={...v,...formObj($("vf"))};S.back=()=>vendorForm(keep);viewFile(f);return}
@@ -582,10 +583,11 @@ async function upFile(v,file,kind){const msg=t=>{const m=$("fMsg");if(m)m.textCo
   for(let i=0;i<n;i++){msg(`Subiendo "${file.name}"… ${Math.round(i/n*100)}%`);await db.collection("chunks").doc(id+"_"+i).set({f:id,i,d:data.slice(i*CH,(i+1)*CH)})}
   await db.collection("files").doc(id).set({v:v.id,name:file.name,type:typeOf(f2),size:f2.size,kind,n,at:new Date().toISOString()});
   msg(`"${file.name}" se subió.`)}catch(e){msg("No se pudo subir el archivo: "+(e&&(e.code||e.message)||"error"))}}
-async function addLink(v,url,name,kind){const msg=t=>{const m=$("fMsg");if(m)m.textContent=t};url=String(url||"").trim();if(url&&!/^https?:\/\//i.test(url))url="https://"+url;
- try{new URL(url)}catch(e){msg("Pega un link completo, por ejemplo https://youtu.be/…");if($("lUrl"))$("lUrl").focus();return}
+async function addLink(v,url,name,kind){const msg=t=>{const m=$("fMsg");if(m)m.textContent=t};url=String(url||"").trim();const mU=url.match(/https?:\/\/\S+/i)||url.match(/(?:www\.|youtu\.be\/|youtube\.com\/)\S+/i);if(mU)url=mU[0];if(url&&!/^https?:\/\//i.test(url))url="https://"+url;
+ try{if(!url||/\s/.test(url))throw 0;new URL(url)}catch(e){msg("Pega un link completo, por ejemplo https://youtu.be/…");if($("lUrl"))$("lUrl").focus();return}
  const yt=ytId(url);if(yt&&kind==="propuesta")kind="video";
- try{await db.collection("files").doc(uid()).set({v:v.id,name:String(name||"").trim()||(yt?"Video de YouTube":hostOf(url)),type:"link",url,kind,n:0,size:0,at:new Date().toISOString()});if($("lUrl"))$("lUrl").value="";if($("lName"))$("lName").value="";msg("Link guardado.")}catch(e){msg("No se pudo guardar el link: "+(e&&(e.code||e.message)||"error"))}}
+ const doc={v:v.id,name:String(name||"").trim()||(yt?"Video de YouTube":hostOf(url)),type:"link",url,kind,n:0,size:0,at:new Date().toISOString()};if($("lUrl"))$("lUrl").value="";if($("lName"))$("lName").value="";msg(`Guardando "${doc.name}"…`);
+ try{await db.collection("files").doc(uid()).set(doc);msg(`"${doc.name}" se guardó.`)}catch(e){if($("lUrl")&&!$("lUrl").value)$("lUrl").value=url;msg("No se pudo guardar el link: "+(e&&(e.code||e.message)||"error"))}}
 async function delFile(f){try{await db.collection("files").doc(f.id).delete();if(!isLink(f))for(let i=0;i<(f.n||1);i++)await db.collection("chunks").doc(f.id+"_"+i).delete()}catch(e){err(e)}}
 async function viewFile(f){if(!f)return;if(isLink(f)){const yt=ytId(f.url);if(!yt){window.open(f.url,"_blank","noopener");if(S.back){const b=S.back;S.back=null;b()}return}
  openSheet(`<h2 style="margin:0">${esc(f.name)}</h2><p class="note"><a href="${esc(f.url)}" target="_blank" rel="noopener">Abrir en YouTube</a></p><div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/${yt}?playsinline=1&rel=0" title="${esc(f.name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>`);return}
@@ -613,6 +615,7 @@ function vendorForm(v,kind){
  S.fileVendor=v;drawFiles();
  wireDel(()=>{for(const f of S.files.filter(f=>f.v===v.id))delFile(f);remove("vendors",v.id)});
  $("vf").onsubmit=e=>{e.preventDefault();const o=formObj(e.target);if(!o.name.trim()){$("f_name").focus();return}
+  if(!isNew&&$("lUrl")&&$("lUrl").value.trim())addLink(v,$("lUrl").value,$("lName").value,$("fKind").value);
   upsert("vendors",{id:v.id,...o,quote:num(o.quote),paid:num(o.paid),deposit:num(o.deposit)});closeSheet()};
 }
 function formObj(f){const o={};for(const el of f.elements){if(!el.name)continue;o[el.name]=el.type==="checkbox"?el.checked:el.value}return o}
