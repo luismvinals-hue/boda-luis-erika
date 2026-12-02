@@ -107,6 +107,7 @@ textarea{min-height:70px}
 .vk .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
 .vk h3{font-size:21px}.vk .why{font-size:14px;color:var(--mute)}
 .vk .vs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px;margin-top:10px}
+.vfiles{display:flex;flex-direction:column;gap:6px;margin-top:8px}.vfile{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:500 14px Jost,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}.vfile:active{border-color:var(--gold);transform:scale(.99)}.vfile .vfk{flex:none;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--blush)}.vfile .vfn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
 .vk .g{padding:10px 14px}.vk .g{background:#e6f0fb;border-color:#a9c6e8}.vk .g .tag{background:#ffffff;color:#2a1620}:root[data-theme=dark] .vk .g{background:#16263a;border-color:#2f4f75}:root[data-theme=dark] .vk .g .tag{background:#1f1218;color:#f3e7ec}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .vk .g{background:#16263a;border-color:#2f4f75}:root:not([data-theme=light]) .vk .g .tag{background:#1f1218;color:#f3e7ec}}.vk .g h3{font-size:19px}
 .st-contratado{background:var(--ok)!important;color:#fff!important}.st-descartado{text-decoration:line-through;opacity:.7}
 .files{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}.files li{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 8px;background:var(--card)}
@@ -381,17 +382,20 @@ const VGRP={
  vSearch:["Proveedores buscando",v=>!v.status||v.status==="buscando"],
  vDates:["Próximas citas y pagos",v=>v.next&&v.status!=="descartado"]};
 function vCard(v,kind){const SL=Object.fromEntries(VST);const due=num(v.quote)-num(v.paid);
- return `<button class="g ${v.status==="descartado"?"st-descartado":""}" data-v="${esc(v.id)}"><h3><span>${esc(v.name)}</span><span class="money" style="font-size:17px">${num(v.quote)?fmt(num(v.quote)):""}</span></h3>
+ const fl=S.files.filter(f=>f.v===v.id).sort((a,b)=>(b.at||"").localeCompare(a.at||""));const FK=Object.fromEntries(FKIND);
+ return `<div role="button" tabindex="0" class="g ${v.status==="descartado"?"st-descartado":""}" data-v="${esc(v.id)}"><h3><span>${esc(v.name)}</span><span class="money" style="font-size:17px">${num(v.quote)?fmt(num(v.quote)):""}</span></h3>
   ${kind?`<div class="meta" style="margin:0 0 2px">${esc((VKN[v.kind]||VKN.otro)[1])}</div>`:""}
-  <span class="tag st-${esc(v.status)}">${esc(SL[v.status]||"Buscando")}</span>${v.contract?`<span class="tag">Contrato firmado</span>`:""}${v.next?`<span class="tag">${esc(fdate(v.next))}</span>`:""}${(()=>{const c=S.files.filter(f=>f.v===v.id).length;return c?`<span class="tag">${c} ${c>1?"archivos":"archivo"}</span>`:""})()}
+  <span class="tag st-${esc(v.status)}">${esc(SL[v.status]||"Buscando")}</span>${v.contract?`<span class="tag">Contrato firmado</span>`:""}${v.next?`<span class="tag">${esc(fdate(v.next))}</span>`:""}
   ${v.status==="contratado"&&due>0?`<div class="meta money">Falta por pagar: ${fmt(due)}</div>`:""}
-  ${v.contact||v.phone?`<div class="meta">${esc([v.contact,v.phone].filter(Boolean).join(" · "))}</div>`:""}</button>`}
+  ${v.contact||v.phone?`<div class="meta">${esc([v.contact,v.phone].filter(Boolean).join(" · "))}</div>`:""}
+  ${fl.length?`<div class="vfiles">${fl.map(f=>`<button type="button" class="vfile" data-vf="${esc(f.id)}" aria-label="Abrir ${esc(f.name)}"><span class="vfk">${/^image\//.test(f.type)?"🖼️":"📄"} ${esc(FK[f.kind]||"Archivo")}</span><span class="vfn">${esc(f.name)}</span></button>`).join("")}</div>`:""}</div>`}
+function vFileClick(e,back){const b=e.target.closest("[data-vf]");if(!b)return false;e.stopPropagation();const f=S.files.find(x=>x.id===b.dataset.vf);if(f){S.back=back||null;viewFile(f)}return true}
 function openVGroup(k){const G=VGRP[k];S.grp=k;S.inGroup=true;
  let list=S.vendors.filter(G[1]);list.sort(k==="vDates"?(a,b)=>a.next.localeCompare(b.next):k==="vToPay"?(a,b)=>(num(b.quote)-num(b.paid))-(num(a.quote)-num(a.paid)):(a,b)=>(a.name||"").localeCompare(b.name||""));
  const due=list.reduce((s,v)=>s+Math.max(0,num(v.quote)-num(v.paid)),0);
  openSheet(`<h2 style="margin:0">${esc(G[0])}</h2><p class="note" style="margin:4px 0 0">${list.length} proveedores${k==="vToPay"||k==="vHired"?` · <span class="money">${fmt(due)}</span> por pagar`:""}</p>
  <div class="vk" style="border:0;padding-top:4px"><div class="vs" id="grpList">${list.length?list.map(v=>vCard(v,1)).join(""):`<div class="empty" style="grid-column:1/-1">No hay proveedores en este grupo.</div>`}</div></div>`);
- $("grpList").onclick=e=>{const c=e.target.closest("[data-v]");if(!c)return;S.inGroup=false;vendorForm(S.vendors.find(v=>v.id===c.dataset.v))};}
+ $("grpList").onclick=e=>{if(vFileClick(e,()=>openVGroup(k)))return;const c=e.target.closest("[data-v]");if(!c)return;S.inGroup=false;vendorForm(S.vendors.find(v=>v.id===c.dataset.v))};}
 const TGRP={
  tAll:["Todas las tareas",t=>true],
  tDone:["Tareas hechas",t=>t.done],
@@ -756,7 +760,8 @@ $("addGuest").onclick=()=>{S.grp=null;guestForm()};
 for(const id of ["gStats","ovGuests","vStats","tStats","ovTasks"])$(id).onclick=e=>{const b=e.target.closest("[data-grp]");if(b)openGroup(b.dataset.grp)};
 $("addItem").onclick=()=>itemForm();
 $("addVendor").onclick=()=>{S.grp=null;vendorForm()};
-$("vList").onclick=e=>{const a=e.target.closest("[data-addv]");if(a){vendorForm(null,a.dataset.addv);return}const c=e.target.closest("[data-v]");if(c)vendorForm(S.vendors.find(v=>v.id===c.dataset.v))};
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches('div[role=button][data-v]')){e.preventDefault();e.target.click()}});
+$("vList").onclick=e=>{if(vFileClick(e))return;const a=e.target.closest("[data-addv]");if(a){vendorForm(null,a.dataset.addv);return}const c=e.target.closest("[data-v]");if(c)vendorForm(S.vendors.find(v=>v.id===c.dataset.v))};
 $("fVend").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.vf=b.dataset.v;for(const x of $("fVend").children)x.setAttribute("aria-pressed",x===b);renderVendors()};
 $("gList").onclick=e=>{const pc=e.target.closest("[data-comp]");if(pc){S.showComp[pc.dataset.comp]=!S.showComp[pc.dataset.comp];renderGuests();return}const c=e.target.closest(".g");if(c)guestForm(S.guests.find(g=>g.id===c.dataset.id))};
 $("q").oninput=e=>{S.q=e.target.value;renderGuests()};
