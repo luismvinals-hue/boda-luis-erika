@@ -625,9 +625,10 @@ function wireDel(fn,msg){$("cancel").onclick=closeSheet;const d=$("del");if(!d)r
 /* ---------- NUEVO: tareas, mesas, el día, regalos ---------- */
 const MEALS=[["","Sin elegir"],["carne","Carne"],["pollo","Pollo"],["pescado","Pescado"],["vegetariano","Vegetariano"],["infantil","Menú infantil"]];
 const MEALN=Object.fromEntries(MEALS.filter(m=>m[0]));
-const WHO=[["","Sin asignar"],["Luis","Luis"],["Erika","Erika"],["Ambos","Luis y Erika"],["Vanessa","Vanessa"],["LuisVanessa","Luis y Vanessa"],["ErikaVanessa","Erika y Vanessa"],["Sarita","Sarita"]];
+const WHO=[["","Sin asignar"],["Luis","Luis"],["Erika","Erika"],["Ambos","Luis y Erika"],["Vanessa","Vanessa"],["LuisVanessa","Luis y Vanessa"],["ErikaVanessa","Erika y Vanessa"],["Sarita","Sarita"],["LuisSarita","Luis y Sarita"],["ErikaSarita","Erika y Sarita"],["VanessaSarita","Vanessa y Sarita"]];
 const WHON=Object.fromEntries(WHO.filter(w=>w[0]));
-const whoHas=(w,p)=>w===p||(w==="Ambos"&&(p==="Luis"||p==="Erika"))||(w==="LuisVanessa"&&(p==="Luis"||p==="Vanessa"))||(w==="ErikaVanessa"&&(p==="Erika"||p==="Vanessa"));
+const WHOP={Ambos:["Luis","Erika"],LuisVanessa:["Luis","Vanessa"],ErikaVanessa:["Erika","Vanessa"],LuisSarita:["Luis","Sarita"],ErikaSarita:["Erika","Sarita"],VanessaSarita:["Vanessa","Sarita"]};
+const whoHas=(w,p)=>w===p||(WHOP[w]||[]).includes(p);
 const todayS=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const addDays=(ds,n)=>{const d=new Date(ds+"T12:00");d.setDate(d.getDate()+Math.round(n));return d.toISOString().slice(0,10)};
 const wDate=()=>S.settings.date||addDays(todayS(),365);
@@ -644,7 +645,7 @@ const pName=key=>{const p=people().find(x=>x.key===key);return p?p.name:null};
 /* tareas sugeridas: meses antes de la boda */
 const TT=[[12,"Definir el presupuesto total y quién aporta","Ambos"],[12,"Hacer la lista preliminar de invitados","Ambos"],[11,"Visitar y reservar el lugar de la recepción","Ambos"],[11,"Reservar la ceremonia y el oficiante","Erika"],[10,"Contratar wedding planner o coordinadora","Ambos"],[10,"Contratar fotógrafo y videógrafo","Erika"],[10,"Pedir tarifa de grupo en hoteles para invitados","Vanessa"],[9,"Contratar banquete y barra de bebidas","Luis"],[9,"Enviar save the date, sobre todo a quienes viajan","Vanessa"],[9,"Elegir y comprar el vestido de novia","Erika"],[8,"Contratar DJ o música en vivo","Luis"],[8,"Crear la página web de la boda","Luis"],[7,"Contratar florista y decoración","Erika"],[7,"Elegir padrinos y damas","Ambos"],[6,"Reservar transporte de novios e invitados","Luis"],[6,"Planear la luna de miel y revisar pasaportes","Ambos"],[6,"Ayudar a los invitados de fuera con sus vuelos","Vanessa"],[5,"Degustación del banquete","Ambos"],[5,"Prueba de pastel y elegir diseño","Erika"],[5,"Comprar los anillos","Luis"],[4,"Traje del novio","Luis"],[4,"Diseñar y ordenar las invitaciones","Erika"],[3,"Prueba de maquillaje y peinado","Erika"],[3,"Trámites civiles y documentos para casarse","Ambos"],[2.5,"Enviar las invitaciones","Vanessa"],[2,"Elegir canciones: entrada, primer baile y salida","Ambos"],[2,"Comprar recuerdos y regalos para padrinos","Erika"],[1.5,"Fecha límite para confirmar asistencia","Vanessa"],[1,"Llamar a quienes no han confirmado","Vanessa"],[1,"Hacer el plan de mesas","Ambos"],[1,"Dar el número final de personas al banquete","Luis"],[1,"Última prueba del vestido","Erika"],[.5,"Confirmar el horario del día con cada proveedor","Vanessa"],[.5,"Preparar sobres con pagos finales y propinas","Luis"],[.25,"Ensayo de la ceremonia","Ambos"],[.1,"Entregar a la coordinadora mesas y horario","Vanessa"],[-.5,"Mandar tarjetas de agradecimiento","Ambos"]];
 function putMany(kind,objs){for(const o of objs){const i=S[kind].findIndex(x=>x.id===o.id);if(i<0)S[kind].push(o);else S[kind][i]=o;if(db)db.collection(kind).doc(o.id).set(JSON.parse(JSON.stringify(o))).catch(err)}if(!db)saveLocal();render()}
-function seedTasks(){const w=wDate(),have=new Set(S.tasks.map(t=>t.title)),add=[];
+function seedTasks(){if(S.tasks.length)return 0;const w=wDate(),have=new Set(S.tasks.map(t=>t.title)),add=[];
  for(const [m,t,who] of TT){if(have.has(t))continue;add.push({id:uid(),title:t,who,due:addDays(w,-m*30.4),done:false})}putMany("tasks",add);return add.length}
 const MES=d=>{const x=new Date(d+"T12:00").toLocaleDateString("es",{month:"long",year:"numeric"});return x.charAt(0).toUpperCase()+x.slice(1)};
 function taskRow(t){const late=!t.done&&t.due&&t.due<todayS();
@@ -656,6 +657,7 @@ function renderTasks(){const T=S.tasks,td=todayS(),done=T.filter(t=>t.done).leng
  const st=stat("Tareas hechas",`${done} de ${T.length}`,`${pct}% listo`,"tDone")+stat("Pendientes",T.length-done,"por hacer","tTodo")+stat("Atrasadas",late,late?"revísenlas pronto":"¡al día!","tLate")+stat("Para este mes",thisM,"pendientes","tMonth");
  const av=`<button type="button" class="stat tap" data-grp="tAll" style="grid-column:1/-1"><small>Avance · ${pct}%</small><div class="bar sbar"><i style="width:${pct}%"></i></div><em>Ver todas las tareas ›</em></button>`;
  $("tStats").innerHTML=st;$("ovTasks").innerHTML=st+av;
+ $("seedTasks").style.display=T.length?"none":"";
  if(!T.length){$("tList").innerHTML=`<div class="empty">No hay tareas todavía. Toquen "Cargar tareas sugeridas" para empezar con la lista típica de una boda, fechada desde su día.</div>`;return}
  const L=T.filter(t=>(S.tf==="all"||(S.tf==="done"?t.done:!t.done))&&(!S.who||whoHas(t.who,S.who))).sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"));
  if(!L.length){$("tList").innerHTML=`<div class="empty">Nada en esta vista.</div>`;return}
