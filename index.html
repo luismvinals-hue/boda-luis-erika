@@ -117,7 +117,7 @@ textarea{min-height:70px}
 table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right}
 @media(max-width:600px){
  nav{position:fixed;bottom:0;left:0;right:0;margin:0;background:var(--wine);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10;justify-content:space-around}
- nav button{border-radius:12px;flex:1;padding:10px 0;font-size:13px}nav button .lg{display:none}nav button .sm{display:inline}
+ nav{gap:2px}nav button{border-radius:12px;flex:1 1 auto;padding:10px 0;font-size:clamp(11.5px,3.4vw,13px)}nav button .lg{display:none}nav button .sm{display:inline}
  .f,.f fieldset{grid-template-columns:minmax(0,1fr)}
  .cat .hd{grid-template-columns:minmax(0,1fr) 120px}.cat .hd .act{text-align:left;font-size:14px}.cat .hd .tgl{justify-self:end}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>:last-child:nth-child(odd){grid-column:1/-1}.stat{padding:12px 14px}.stat b{font-size:26px}
@@ -125,6 +125,8 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
 }
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .5s ease}}
 nav .sm{display:none}
+@media(min-width:601px) and (max-width:860px){nav button{padding:12px clamp(3px,1.1vw,10px);font-size:clamp(14px,2vw,15px);flex:1 1 auto}}
+.files .tag{margin-top:0}
 .back{margin-top:0}
 .tk{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line)}
 .tk .cb{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--gold);background:none;cursor:pointer;color:#fff;font-size:16px;line-height:1;margin-top:2px}
@@ -158,6 +160,7 @@ nav .sm{display:none}
   <button role="tab" data-t="tareas" aria-selected="false">Tareas</button>
   <button role="tab" data-t="proveedores" aria-selected="false"><span class="lg">Proveedores</span><span class="sm">Provee.</span></button>
   <button role="tab" data-t="presupuesto" aria-selected="false"><span class="lg">Presupuesto</span><span class="sm">Dinero</span></button>
+  <button role="tab" data-t="documentos" aria-selected="false"><span class="lg">Docs y Pagos</span><span class="sm">Docs</span></button>
   <button role="tab" data-t="mas" aria-selected="false">Más</button>
  </nav>
 </header>
@@ -221,6 +224,28 @@ nav .sm{display:none}
   <p class="note">Planeado: lo que piensan gastar en cada categoría. Real: la suma de los gastos que agreguen. Los vuelos y hoteles de los invitados se suman solos a "Viaje y hospedaje de invitados".</p>
   <div id="cats"></div>
  </section>
+ <section id="documentos" hidden>
+  <h2 style="margin:0">Docs y Pagos</h2>
+  <div class="grid" id="dStats" style="margin-top:16px"></div>
+  <div class="row" style="justify-content:space-between;margin-top:28px">
+   <h2 style="margin:0">Pagos y Recibos</h2>
+   <button class="btn" id="addPay">+ Registrar pago</button>
+  </div>
+  <p class="note">Registro detallado de cada pago, lo que falta por vencer y sus recibos. No cambia los montos de Presupuesto ni de Proveedores.</p>
+  <div class="row"><div class="seg" id="fPay"><button data-v="all" aria-pressed="true">Todos</button><button data-v="pagado" aria-pressed="false">Pagados</button><button data-v="pendiente" aria-pressed="false">Pendientes</button></div></div>
+  <div class="cards" id="pList"></div>
+  <div class="row" style="justify-content:space-between;margin-top:32px">
+   <h2 style="margin:0">Documentación</h2>
+   <button class="btn" id="addDoc">+ Subir documento</button>
+  </div>
+  <p class="note">Los documentos generales de la boda y los de cada proveedor, todos en un solo lugar.</p>
+  <div class="row">
+   <input id="docQ" type="search" placeholder="Buscar documento por nombre" aria-label="Buscar documento por nombre" style="flex:1 1 240px">
+   <div class="seg" id="fDoc"><button data-v="all" aria-pressed="true">Todos</button><button data-v="contrato" aria-pressed="false">Contratos</button><button data-v="formulario" aria-pressed="false">Formularios</button><button data-v="recibo" aria-pressed="false">Recibos</button><button data-v="factura" aria-pressed="false">Facturas</button><button data-v="propuesta" aria-pressed="false">Propuestas</button><button data-v="otro" aria-pressed="false">Otros</button></div>
+  </div>
+  <div id="docList" style="margin-top:14px"></div>
+ </section>
+
  <section id="tareas" hidden>
   <div class="row" style="justify-content:space-between">
    <h2 style="margin:0">Lista de tareas</h2>
@@ -276,7 +301,7 @@ nav .sm{display:none}
   <div class="cards" id="rList"></div>
  </section>
  <p class="status" id="status">Conectando…</p>
- <p class="status" style="margin-top:4px">Versión 15.5 · 29 nov</p>
+ <p class="status" style="margin-top:4px">Versión 16 · 28 dic</p>
 </main>
 
 <div class="ov" id="gate" hidden><div class="sheet"><form id="gateF" class="f"><h2 class="w" style="margin:0">Bienvenidos</h2>
@@ -328,7 +353,7 @@ const VK=[
 const VKN=Object.fromEntries(VK.map(v=>[v[0],v]));
 const VST=[["buscando","Buscando"],["cotizado","Cotizado"],["contratado","Contratado"],["descartado","Descartado"]];
 const CATN=Object.fromEntries(CATS.map(c=>[c[0],c[1]]));
-const S={showComp:{},files:[],guests:[],items:[],vendors:[],tasks:[],tables:[],events:[],gifts:[],tf:"todo",who:"",gf:"all",vf:"all",settings:{},filter:"all",q:"",open:{}};
+const S={showComp:{},files:[],guests:[],items:[],vendors:[],tasks:[],tables:[],events:[],gifts:[],payments:[],pf:"all",df:"all",dq:"",tf:"todo",who:"",gf:"all",vf:"all",settings:{},filter:"all",q:"",open:{}};
 let db=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -343,9 +368,10 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const fdate=d=>d?new Date(d+"T12:00").toLocaleDateString("es",{day:"numeric",month:"short"}):"";
 
 /* ---------- almacenamiento ---------- */
+const fdb=()=>db; /* dónde se guardan los archivos (files y chunks) */
 const LS="bodaLE";
 function local(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}}
-function saveLocal(){if(db)return;try{localStorage.setItem(LS,JSON.stringify({guests:S.guests,items:S.items,vendors:S.vendors,settings:S.settings,tasks:S.tasks,tables:S.tables,events:S.events,gifts:S.gifts}))}catch(e){}}
+function saveLocal(){if(db)return;try{localStorage.setItem(LS,JSON.stringify({guests:S.guests,items:S.items,vendors:S.vendors,settings:S.settings,tasks:S.tasks,tables:S.tables,events:S.events,gifts:S.gifts,payments:S.payments}))}catch(e){}}
 function upsert(kind,obj){
  if(kind==="guests")decorate(obj);const arr=S[kind],i=arr.findIndex(x=>x.id===obj.id);if(i<0)arr.push(obj);else arr[i]=obj;
  if(db)db.collection(kind).doc(obj.id).set(obj).catch(err);else saveLocal();render();
@@ -436,7 +462,7 @@ function render(){
  $("ovBudget").innerHTML=bs;$("bStats").innerHTML=bs;
  const top=CATS.filter(c=>planned(c[0])||catActual(c[0])).sort((a,b)=>catActual(b[0])-catActual(a[0])).slice(0,6);
  $("ovCats").innerHTML=top.length?top.map(c=>barRow(c)).join(""):`<div class="empty">Aún no hay montos. Ve a Presupuesto, escribe el total y reparte por categoría.</div>`;
- renderGuests();renderCats();renderVendors();renderTasks();renderTables();renderDay();renderGifts();renderNext();
+ renderGuests();renderCats();renderVendors();renderTasks();renderTables();renderDay();renderGifts();renderNext();renderPays();renderDocs();
  if(S.inGroup&&!$("ov").hidden){const sc=$("sheet").scrollTop;openGroup(S.grp);$("sheet").scrollTop=sc}
 }
 function renderVendors(){
@@ -550,7 +576,7 @@ function itemForm(it,cat){
   upsert("items",{id:it.id,...o,actual:num(o.actual),paid:num(o.paid)});S.open[o.cat]=true;closeSheet();render()};
 }
 /* ---------- archivos de proveedores (se guardan en la base de datos en pedazos) ---------- */
-const FKIND=[["propuesta","Propuesta"],["factura","Factura"],["recibo","Recibo de pago"],["contrato","Contrato"],["video","Video de muestra"],["otro","Otro"]];
+const FKIND=[["propuesta","Propuesta"],["factura","Factura"],["recibo","Recibo"],["contrato","Contrato"],["formulario","Formulario"],["id","Identificación"],["video","Video de muestra"],["otro","Otro"]];
 const ytId=u=>{const m=String(u||"").match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);return m?m[1]:""};
 const isLink=f=>f&&f.type==="link";
 const fIcon=f=>isLink(f)?(ytId(f.url)?"▶️":"🔗"):/^image\//.test(f.type)?"🖼️":"📄";
@@ -560,7 +586,7 @@ const typeOf=f=>f.type||EXT[(f.name.split(".").pop()||"").toLowerCase()]||"appli
 const CH=700000,MAXB=15*1024*1024;
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
 function drawFiles(){const box=$("filesBox");if(!box||!S.fileVendor)return;const keepU=$("lUrl")?$("lUrl").value:"",keepN=$("lName")?$("lName").value:"",keepK=$("fKind")?$("fKind").value:"";const v=S.fileVendor,isNew=!S.vendors.some(x=>x.id===v.id);
- if(!db){box.innerHTML=`<p class="note" style="margin:0">Los archivos necesitan conexión con la nube.</p>`;return}
+ if(!fdb()){box.innerHTML=`<p class="note" style="margin:0">Los archivos necesitan conexión con la nube.</p>`;return}
  if(isNew){box.innerHTML=`<p class="note" style="margin:0">Guarda el proveedor primero y luego ábrelo otra vez para adjuntar propuestas, facturas o recibos.</p>`;return}
  const fl=S.files.filter(f=>f.v===v.id).sort((a,b)=>(b.at||"").localeCompare(a.at||""));const FK=Object.fromEntries(FKIND);
  box.innerHTML=`${fl.length?`<ul class="files">${fl.map(f=>`<li><button type="button" class="fopen" data-f="${esc(f.id)}"><b>${esc(f.name)}</b><span class="note"><span class="tag">${fIcon(f)} ${esc(FK[f.kind]||"Otro")}</span> ${esc(isLink(f)?hostOf(f.url):kb(f.size||0))} · ${esc(fdate((f.at||"").slice(0,10)))}</span></button><button type="button" class="fdel" data-fd="${esc(f.id)}" aria-label="Eliminar">Eliminar</button></li>`).join("")}</ul>`:`<p class="note" style="margin:0 0 8px">Todavía no hay archivos. Sube aquí las propuestas, facturas y recibos que mande este proveedor, o pega el link de un video de muestra.</p>`}
@@ -580,19 +606,19 @@ const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>re
 async function upFile(v,file,kind){const msg=t=>{const m=$("fMsg");if(m)m.textContent=t};
  try{const f2=await shrink(file);if(f2.size>MAXB){msg(`"${file.name}" pesa ${kb(f2.size)}; el máximo es 15 MB.`);return}
   const data=await b64(f2),n=Math.ceil(data.length/CH)||1,id=uid();
-  for(let i=0;i<n;i++){msg(`Subiendo "${file.name}"… ${Math.round(i/n*100)}%`);await db.collection("chunks").doc(id+"_"+i).set({f:id,i,d:data.slice(i*CH,(i+1)*CH)})}
-  await db.collection("files").doc(id).set({v:v.id,name:file.name,type:typeOf(f2),size:f2.size,kind,n,at:new Date().toISOString()});
-  msg(`"${file.name}" se subió.`)}catch(e){msg("No se pudo subir el archivo: "+(e&&(e.code||e.message)||"error"))}}
+  for(let i=0;i<n;i++){msg(`Subiendo "${file.name}"… ${Math.round(i/n*100)}%`);await fdb().collection("chunks").doc(id+"_"+i).set({f:id,i,d:data.slice(i*CH,(i+1)*CH)})}
+  await fdb().collection("files").doc(id).set({v:v.id,name:file.name,type:typeOf(f2),size:f2.size,kind,n,at:new Date().toISOString()});
+  msg(`"${file.name}" se subió.`);return id}catch(e){msg("No se pudo subir el archivo: "+(e&&(e.code||e.message)||"error"))}}
 async function addLink(v,url,name,kind){const msg=t=>{const m=$("fMsg");if(m)m.textContent=t};url=String(url||"").trim();const mU=url.match(/https?:\/\/\S+/i)||url.match(/(?:www\.|youtu\.be\/|youtube\.com\/)\S+/i);if(mU)url=mU[0];if(url&&!/^https?:\/\//i.test(url))url="https://"+url;
  try{if(!url||/\s/.test(url))throw 0;new URL(url)}catch(e){msg("Pega un link completo, por ejemplo https://youtu.be/…");if($("lUrl"))$("lUrl").focus();return}
  const yt=ytId(url);if(yt&&kind==="propuesta")kind="video";
  const doc={v:v.id,name:String(name||"").trim()||(yt?"Video de YouTube":hostOf(url)),type:"link",url,kind,n:0,size:0,at:new Date().toISOString()};if($("lUrl"))$("lUrl").value="";if($("lName"))$("lName").value="";msg(`Guardando "${doc.name}"…`);
- try{await db.collection("files").doc(uid()).set(doc);msg(`"${doc.name}" se guardó.`)}catch(e){if($("lUrl")&&!$("lUrl").value)$("lUrl").value=url;msg("No se pudo guardar el link: "+(e&&(e.code||e.message)||"error"))}}
-async function delFile(f){try{await db.collection("files").doc(f.id).delete();if(!isLink(f))for(let i=0;i<(f.n||1);i++)await db.collection("chunks").doc(f.id+"_"+i).delete()}catch(e){err(e)}}
+ try{const id=uid();await fdb().collection("files").doc(id).set(doc);msg(`"${doc.name}" se guardó.`);return id}catch(e){if($("lUrl")&&!$("lUrl").value)$("lUrl").value=url;msg("No se pudo guardar el link: "+(e&&(e.code||e.message)||"error"))}}
+async function delFile(f){try{await fdb().collection("files").doc(f.id).delete();if(!isLink(f))for(let i=0;i<(f.n||1);i++)await fdb().collection("chunks").doc(f.id+"_"+i).delete()}catch(e){err(e)}}
 async function viewFile(f){if(!f)return;if(isLink(f)){const yt=ytId(f.url);if(!yt){window.open(f.url,"_blank","noopener");if(S.back){const b=S.back;S.back=null;b()}return}
  openSheet(`<h2 style="margin:0">${esc(f.name)}</h2><p class="note"><a href="${esc(f.url)}" target="_blank" rel="noopener">Abrir en YouTube</a></p><div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/${yt}?playsinline=1&rel=0" title="${esc(f.name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>`);return}
  openSheet(`<h2 style="margin:0">${esc(f.name)}</h2><p class="note" id="vMsg">Abriendo…</p><div id="vBody"></div>`);
- try{const parts=[];for(let i=0;i<(f.n||1);i++){const d=await db.collection("chunks").doc(f.id+"_"+i).get();if(!d.exists)throw new Error("falta una parte del archivo");parts.push(d.data().d);if($("vMsg"))$("vMsg").textContent=`Abriendo… ${Math.round((i+1)/(f.n||1)*100)}%`}
+ try{const parts=[];for(let i=0;i<(f.n||1);i++){const d=await fdb().collection("chunks").doc(f.id+"_"+i).get();if(!d.exists)throw new Error("falta una parte del archivo");parts.push(d.data().d);if($("vMsg"))$("vMsg").textContent=`Abriendo… ${Math.round((i+1)/(f.n||1)*100)}%`}
   const bin=atob(parts.join("")),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
   const url=URL.createObjectURL(new Blob([u8],{type:typeOf(f)}));if(!$("vBody"))return;
   $("vMsg").innerHTML=`${esc(kb(f.size||0))} · <a href="${url}" target="_blank" rel="noopener">Abrir en pantalla completa</a> · <a href="${url}" download="${esc(f.name)}">Descargar</a>`;
@@ -613,7 +639,9 @@ function vendorForm(v,kind){
  <div class="w row" style="justify-content:space-between"><div>${isNew?"":`<button type="button" class="btn danger" id="del">Eliminar</button>`}</div>
  <div class="row"><button type="button" class="btn ghost" id="cancel">Cancelar</button><button class="btn">Guardar</button></div></div></form>`);
  S.fileVendor=v;drawFiles();
- wireDel(()=>{for(const f of S.files.filter(f=>f.v===v.id))delFile(f);remove("vendors",v.id)});
+ wireDel(()=>{const used=new Set(S.payments.map(p=>p.receiptFileId));
+  for(const f of S.files.filter(f=>f.v===v.id)){if(used.has(f.id))fdb().collection("files").doc(f.id).update({v:""}).catch(err);else delFile(f)} /* el recibo de un pago registrado no se pierde */
+  remove("vendors",v.id)});
  $("vf").onsubmit=e=>{e.preventDefault();const o=formObj(e.target);if(!o.name.trim()){$("f_name").focus();return}
   if(!isNew&&$("lUrl")&&$("lUrl").value.trim())addLink(v,$("lUrl").value,$("lName").value,$("fKind").value);
   upsert("vendors",{id:v.id,...o,quote:num(o.quote),paid:num(o.paid),deposit:num(o.deposit)});closeSheet()};
@@ -752,6 +780,78 @@ function giftForm(g){g=g||{id:uid(),date:todayS(),thanked:false};const isNew=!S.
  wireDel(()=>remove("gifts",g.id));
  $("gif").onsubmit=e=>{e.preventDefault();const o=formObj(e.target);if(!o.from.trim()){$("f_from").focus();return}upsert("gifts",{id:g.id,...o,value:num(o.value)});closeSheet()}}
 
+/* docs y pagos */
+const PAYM=["Tarjeta","Transferencia","Efectivo","Cheque","Otro"];
+const DOCK=["contrato","formulario","recibo","factura","propuesta"];
+const fmtUc=n=>Number.isInteger(n)?fmtU(n):"$"+new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+const plain=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const vName=id=>{const v=id&&S.vendors.find(x=>x.id===id);return v?v.name:""};
+const payVendor=p=>vName(p.vendorId)||p.vendorName||"";
+const payLate=p=>p.status==="pendiente"&&p.dueDate&&p.dueDate<todayS();
+const fdateY=d=>d?new Date(d+"T12:00").toLocaleDateString("es",{day:"numeric",month:"short",year:"numeric"}):"";
+const fmtC=n=>{n=num(n);const x=fmtX(n);return fmtUc(n)+(x?`<span class="fx"> ≈ ${x}</span>`:"")};
+const vendOpts=cur=>S.vendors.filter(v=>v.status!=="descartado"||v.id===cur).sort((a,b)=>(a.name||"").localeCompare(b.name||"")).map(v=>[v.id,v.name]);
+function renderPays(){const P=S.payments,ok=P.filter(p=>p.status==="pagado"),pe=P.filter(p=>p.status==="pendiente"),sum=l=>Math.round(l.reduce((s,p)=>s+num(p.amount),0)*100)/100;
+ const late=pe.filter(payLate).length,next=pe.filter(p=>p.dueDate&&!payLate(p)).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0],nv=S.files.filter(f=>vName(f.v)).length;
+ $("dStats").innerHTML=stat("Total pagado",fmtC(sum(ok)),`${ok.length} ${ok.length===1?"pago":"pagos"}`)
+  +stat("Pendiente por pagar",fmtC(sum(pe)),late?`${late} ${late===1?"atrasado":"atrasados"}`:next?`próximo: ${esc(fdate(next.dueDate))}`:`${pe.length} ${pe.length===1?"pago":"pagos"}`)
+  +stat("Documentos guardados",S.files.length,`${S.files.length-nv} ${S.files.length-nv===1?"general":"generales"} · ${nv} de proveedores`);
+ const L=P.filter(p=>S.pf==="all"||p.status===S.pf).sort((a,b)=>(a.status==="pagado")-(b.status==="pagado")||(a.status==="pagado"?(b.date||"").localeCompare(a.date||""):(a.dueDate||"9").localeCompare(b.dueDate||"9")));
+ $("pList").innerHTML=L.length?L.map(p=>{const paid=p.status==="pagado",f=p.receiptFileId&&S.files.find(x=>x.id===p.receiptFileId),d=paid?p.date:p.dueDate;
+  return `<div role="button" tabindex="0" class="g" data-pay="${esc(p.id)}"><h3><span>${esc(p.title)}</span><span class="money" style="font-size:17px">${fmtC(p.amount)}</span></h3>
+  <span class="tag ${paid?"yes":payLate(p)?"late":""}">${paid?"Pagado":payLate(p)?"Atrasado":"Pendiente"}</span>${d?`<span class="tag">${paid?"":"Vence "}${esc(fdateY(d))}</span>`:""}${p.method?`<span class="tag">${esc(p.method)}</span>`:""}
+  <div class="meta">${esc([payVendor(p),CATN[p.cat]].filter(Boolean).join(" · "))}</div>${p.notes?`<div class="meta">${esc(p.notes)}</div>`:""}
+  ${f?`<div class="vfiles"><button type="button" class="vfile" data-vf="${esc(f.id)}" aria-label="Ver recibo ${esc(f.name)}"><span class="vfk">${fIcon(f)} Ver recibo</span><span class="vfn">${esc(f.name)}</span></button></div>`:""}</div>`}).join("")
+  :`<div class="empty" style="grid-column:1/-1">${P.length?"Nada en esta vista.":'Aún no hay pagos. Toquen "Registrar pago" para anotar el primero y guardar su recibo.'}</div>`}
+function payForm(p){p=p||{id:uid(),date:todayS(),status:"pagado",cat:"venue",method:"Tarjeta"};const isNew=!S.payments.some(x=>x.id===p.id);let file=null;
+ const files=S.files.slice().sort((a,b)=>(b.kind==="recibo")-(a.kind==="recibo")||(b.at||"").localeCompare(a.at||""));
+ const rOpts=[["","Sin recibo"],...files.map(f=>[f.id,f.name+(vName(f.v)?" · "+vName(f.v):"")])];
+ if(p.receiptFileId&&!files.some(f=>f.id===p.receiptFileId))rOpts.push([p.receiptFileId,"Recibo no disponible"]);
+ const vOpts=[["","Otro (escribir el nombre)"],...vendOpts(p.vendorId)],vid=vName(p.vendorId)?p.vendorId:"";
+ openSheet(`<form id="pyf" class="f"><h2 class="w" style="margin:0 0 4px">${isNew?"Registrar pago":"Editar pago"}</h2>
+ <div class="w"><label for="f_title">Concepto</label><input id="f_title" name="title" value="${esc(p.title||"")}" placeholder="Ej. Depósito Casa de Campo"></div>
+ <div><label for="f_amount">Monto (USD)</label><input id="f_amount" name="amount" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(p.amount??"")}"></div>
+ ${sel("status","Estado",p.status,[["pagado","Pagado"],["pendiente","Pendiente"]])}
+ ${fld("date","Fecha del pago",p.date||todayS(),"date",'id="pDate"')}${fld("dueDate","Fecha límite",p.dueDate,"date",'id="pDue"')}
+ ${sel("method","Forma de pago",p.method||"",[["","Sin definir"],...PAYM.map(m=>[m,m])])}
+ ${sel("vendorId","Proveedor",vid,vOpts)}${fld("vendorName","Nombre del proveedor (opcional)",vid?"":p.vendorName,"text",'id="pVn"')}
+ ${sel("cat","Categoría",p.cat,CATS)}
+ <fieldset><legend>Recibo</legend><div class="w"><label for="f_receiptFileId">Recibo de este pago</label><select id="f_receiptFileId" name="receiptFileId">${rOpts.map(o=>`<option value="${esc(o[0])}" ${o[0]===(p.receiptFileId||"")?"selected":""}>${esc(o[1])}</option>`).join("")}</select></div>
+  <div class="w row"><label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer;color:var(--ink);font-size:16px">+ Subir recibo<input type="file" id="pIn" accept="image/*,application/pdf" style="position:absolute;width:1px;height:1px;opacity:0"></label><button type="button" class="btn ghost" id="pSee">Ver recibo</button></div>
+  <div class="w note" id="fMsg">Suban una foto o PDF de hasta 15 MB, o elijan un archivo que ya esté en la app.</div></fieldset>
+ <div class="w"><label for="f_notes">Notas (no escriban números de tarjeta)</label><textarea id="f_notes" name="notes">${esc(p.notes)}</textarea></div>
+ <div class="w row" style="justify-content:space-between"><div>${isNew?"":`<button type="button" class="btn danger" id="del">Eliminar</button>`}</div>
+ <div class="row"><button type="button" class="btn ghost" id="cancel">Cancelar</button><button class="btn" id="pSave">Guardar</button></div></div></form>`);
+ const form=$("pyf"),rs=$("f_receiptFileId");
+ const sync=()=>{const paid=$("f_status").value==="pagado";$("pDate").hidden=!paid;$("pDue").hidden=paid;$("pVn").hidden=!!$("f_vendorId").value;$("pSee").hidden=!S.files.some(f=>f.id===rs.value)};
+ sync();$("f_status").onchange=sync;rs.onchange=sync;
+ $("f_vendorId").onchange=e=>{const v=S.vendors.find(x=>x.id===e.target.value);if(v)$("f_cat").value=vcat(v);sync()};
+ $("pIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(!fdb()){$("fMsg").textContent="Los archivos necesitan conexión con la nube.";return}
+  file=f;const old=rs.querySelector('[value="__new"]');if(old)old.remove();rs.add(new Option(f.name+" (se sube al guardar)","__new",true,true));$("fMsg").textContent=`"${f.name}" se subirá al guardar el pago.`;sync()};
+ $("pSee").onclick=()=>{const f=S.files.find(x=>x.id===rs.value);if(!f)return;const keep={...p,...formObj(form)};S.back=()=>payForm(keep);viewFile(f)};
+ wireDel(()=>remove("payments",p.id));
+ form.onsubmit=async e=>{e.preventDefault();if($("pSave").disabled)return;const o=formObj(form);if(!o.title.trim()){$("f_title").focus();return}if(!(num(o.amount)>0)){$("f_amount").focus();return}
+  if(o.receiptFileId==="__new"){$("pSave").disabled=true;const id=await upFile({id:o.vendorId},file,"recibo");if(!id){if(form.isConnected)$("pSave").disabled=false;return}o.receiptFileId=id}
+  const paid=o.status==="pagado";
+  upsert("payments",{id:p.id,...o,title:o.title.trim(),amount:Math.round(num(o.amount)*100)/100,date:paid?o.date:"",vendorName:o.vendorId?vName(o.vendorId):o.vendorName.trim()});if(form.isConnected)closeSheet()}}
+function renderDocs(){const FK=Object.fromEntries(FKIND),q=plain(S.dq);
+ const L=S.files.filter(f=>(S.df==="all"||(S.df==="otro"?!DOCK.includes(f.kind):f.kind===S.df))&&(!q||plain(f.name).includes(q))).sort((a,b)=>(b.at||"").localeCompare(a.at||""));
+ $("docList").innerHTML=L.length?`<ul class="files">${L.map(f=>`<li><button type="button" class="fopen" data-f="${esc(f.id)}"><b>${esc(f.name)}</b><span class="note"><span class="tag">${fIcon(f)} ${esc(FK[f.kind]||"Otro")}</span> ${esc(vName(f.v)||"General de la boda")} · ${esc(isLink(f)?hostOf(f.url):kb(f.size||0))} · ${esc(fdate((f.at||"").slice(0,10)))}</span></button><button type="button" class="fdel" data-fd="${esc(f.id)}" aria-label="Eliminar ${esc(f.name)}">Eliminar</button></li>`).join("")}</ul>`
+  :`<div class="empty">${S.files.length?"Ningún documento coincide con esta vista.":'Aún no hay documentos. Toquen "Subir documento" para guardar el primero.'}</div>`}
+function docForm(){if(!fdb()){openSheet(`<h2 style="margin:0">Subir documento</h2><p class="note">Los archivos necesitan conexión con la nube. Revisen el internet y vuelvan a intentar.</p>`);return}
+ openSheet(`<form id="dcf" class="f"><h2 class="w" style="margin:0 0 4px">Subir documento</h2>
+ <div><label for="fKind">Tipo</label><select id="fKind">${FKIND.map(k=>`<option value="${k[0]}" ${k[0]==="contrato"?"selected":""}>${k[1]}</option>`).join("")}</select></div>
+ <div><label for="dVend">Proveedor (opcional)</label><select id="dVend">${[["","General de la boda"],...vendOpts()].map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join("")}</select></div>
+ <fieldset><legend>Archivo</legend><div class="w"><label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer;color:var(--ink);font-size:16px">+ Elegir archivo<input type="file" id="fIn" multiple style="position:absolute;width:1px;height:1px;opacity:0"></label></div></fieldset>
+ <fieldset><legend>O un enlace</legend><input id="lUrl" type="text" inputmode="url" enterkeyhint="done" autocapitalize="off" autocorrect="off" aria-label="Enlace" placeholder="Pega el enlace"><input id="lName" type="text" aria-label="Nombre del enlace" placeholder="Nombre (opcional)"><div class="w"><button type="button" class="btn ghost" id="lAdd">+ Añadir enlace</button></div></fieldset>
+ <div class="w note" id="fMsg" role="status">Elijan primero el tipo y el proveedor. El archivo se sube en cuanto lo escojan. Máximo 15 MB; todos los que usan la app lo pueden ver.</div>
+ <div class="w row" style="justify-content:flex-end"><button class="btn" id="dDone">Listo</button></div></form>`);
+ const form=$("dcf"),v=()=>({id:$("dVend").value}),link=()=>addLink(v(),$("lUrl").value,$("lName").value,$("fKind").value);
+ const busy=b=>{if(form.isConnected)$("dDone").disabled=$("lAdd").disabled=$("fIn").disabled=b};
+ $("fIn").onchange=async e=>{const fs=[...e.target.files],to=v(),k=$("fKind").value;e.target.value="";busy(true);for(const f of fs)await upFile(to,f,k);busy(false)};
+ $("lAdd").onclick=async()=>{busy(true);await link();busy(false)};
+ form.onsubmit=async e=>{e.preventDefault();if($("dDone").disabled)return;if($("lUrl").value.trim()){busy(true);const id=await link();busy(false);if(!id)return}if(form.isConnected)closeSheet()}}
+
 /* eventos de las secciones nuevas */
 $("addTask").onclick=()=>{S.grp=null;taskForm()};
 $("seedTasks").onclick=()=>{const n=seedTasks();$("seedTasks").textContent=n?`Se agregaron ${n} tareas`:"Ya están todas";setTimeout(()=>$("seedTasks").textContent="Cargar tareas sugeridas",3000)};
@@ -769,6 +869,13 @@ $("dList").onclick=e=>{const c=e.target.closest("[data-ev]");if(c)eventForm(S.ev
 $("copyDay").onclick=async()=>{const E=S.events.slice().sort((a,b)=>tkey(a.time).localeCompare(tkey(b.time)));
  const txt="Boda Luis y Erika"+(S.settings.date?" · "+new Date(S.settings.date+"T12:00").toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"")+"\n\n"+E.map(e=>`${e.time||"--:--"}  ${e.title}${e.place?" ("+e.place+")":""}${e.who?" · "+e.who:""}`).join("\n");
  try{await navigator.clipboard.writeText(txt);$("copyDay").textContent="¡Copiado! Pégalo en WhatsApp"}catch(e){$("copyDay").textContent="No se pudo copiar"}setTimeout(()=>$("copyDay").textContent="Copiar horario",3000)};
+segWire("fPay","pf",renderPays);segWire("fDoc","df",renderDocs);
+$("docQ").oninput=e=>{S.dq=e.target.value;renderDocs()};
+$("addPay").onclick=()=>{S.grp=null;payForm()};
+$("addDoc").onclick=()=>{S.grp=null;docForm()};
+$("pList").onclick=e=>{S.grp=null;if(vFileClick(e))return;const c=e.target.closest("[data-pay]");if(c)payForm(S.payments.find(x=>x.id===c.dataset.pay))};
+$("docList").onclick=e=>{const o=e.target.closest("[data-f]");if(o){S.grp=S.back=null;viewFile(S.files.find(x=>x.id===o.dataset.f));return}
+ const d=e.target.closest("[data-fd]");if(d){if(d.dataset.sure){const f=S.files.find(x=>x.id===d.dataset.fd);if(f)delFile(f)}else{d.dataset.sure=1;d.textContent="¿Seguro? Toca otra vez"}}};
 $("addGift").onclick=()=>giftForm();
 $("rList").onclick=e=>{const c=e.target.closest("[data-gift]");if(c)giftForm(S.gifts.find(x=>x.id===c.dataset.gift))};
 
@@ -779,7 +886,7 @@ $("addGuest").onclick=()=>{S.grp=null;guestForm()};
 for(const id of ["gStats","ovGuests","vStats","tStats","ovTasks"])$(id).onclick=e=>{const b=e.target.closest("[data-grp]");if(b)openGroup(b.dataset.grp)};
 $("addItem").onclick=()=>itemForm();
 $("addVendor").onclick=()=>{S.grp=null;vendorForm()};
-document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches('div[role=button][data-v]')){e.preventDefault();e.target.click()}});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches('div[role=button][data-v],div[role=button][data-pay]')){e.preventDefault();e.target.click()}});
 $("vList").onclick=e=>{if(vFileClick(e))return;const a=e.target.closest("[data-addv]");if(a){vendorForm(null,a.dataset.addv);return}const c=e.target.closest("[data-v]");if(c)vendorForm(S.vendors.find(v=>v.id===c.dataset.v))};
 $("fVend").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.vf=b.dataset.v;for(const x of $("fVend").children)x.setAttribute("aria-pressed",x===b);renderVendors()};
 $("gList").onclick=e=>{const pc=e.target.closest("[data-comp]");if(pc){S.showComp[pc.dataset.comp]=!S.showComp[pc.dataset.comp];renderGuests();return}const c=e.target.closest(".g");if(c)guestForm(S.guests.find(g=>g.id===c.dataset.id))};
@@ -800,10 +907,10 @@ function loadRates(){if(fxLoading)return;const today=new Date().toISOString().sl
  fetch("https://open.er-api.com/v6/latest/USD").then(r=>r.json()).then(d=>{if(d&&d.rates)return d;throw 0}).catch(()=>fetch("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json").then(r=>r.json()).then(j=>{const r={};for(const k in j.usd)r[k.toUpperCase()]=j.usd[k];return {rates:r,time_last_update_unix:Date.parse(j.date)/1000}})).then(d=>{if(d&&d.rates){FX.rates=d.rates;FX.fetched=today;FX.date="actualizada "+new Date((d.time_last_update_unix||Date.now()/1000)*1000).toLocaleDateString("es",{day:"numeric",month:"short"});try{localStorage.setItem("bodaLErates",JSON.stringify({rates:FX.rates,date:FX.date}))}catch(e){}render()}}).catch(()=>{}).finally(()=>{fxLoading=false})}
 if(FX.view)loadRates();
 /* conversión en vivo debajo de cada casilla de dinero */
-const MONEY=new Set(["flightCost","roomCost","quote","paid","deposit","actual"]);
+const MONEY=new Set(["flightCost","roomCost","quote","paid","deposit","actual","amount"]);
 function hints(root){for(const el of root.querySelectorAll('input[type=number]')){if(!(MONEY.has(el.name)||el.id==="sTotal"))continue;
  let h=el.nextElementSibling;if(!h||!h.classList||!h.classList.contains("fxh")){h=document.createElement("div");h.className="fxh";el.after(h);el.addEventListener("input",()=>upd(el))}upd(el)}}
-function upd(el){const h=el.nextElementSibling;if(!h||!h.classList.contains("fxh"))return;const x=el.value!==""?fmtX(num(el.value)):"";h.textContent=el.value===""?"En dólares (USD)":fmtU(num(el.value))+" USD"+(x?" ≈ "+x:"")}
+function upd(el){const h=el.nextElementSibling;if(!h||!h.classList.contains("fxh"))return;const x=el.value!==""?fmtX(num(el.value)):"";h.textContent=el.value===""?"En dólares (USD)":fmtUc(num(el.value))+" USD"+(x?" ≈ "+x:"")}
 $("suggest").onclick=()=>{const t=num(S.settings.total);if(!t){$("sTotal").focus();return}const p={...(S.settings.planned||{})};
  for(const c of CATS)if(!p[c[0]]&&c[2])p[c[0]]=Math.round(t*c[2]/100/50)*50;S.settings.planned=p;saveSettings()};
 $("copyCsv").onclick=async()=>{const cols=["name","type","side","group","rsvp","plus","companions","phone","email","from","airline","arrive","flightIn","depart","flightOut","flightCost","flightBooked","hotel","roomType","checkIn","checkOut","roomWith","roomCost","roomBooked","notes"];
@@ -819,7 +926,7 @@ function decorate(g){Object.defineProperty(g,"nights",{value:()=>{if(!g.checkIn|
 
 /* ---------- inicio ---------- */
 /* buscar versión nueva (evita que el teléfono se quede con una copia vieja) */
-const APPV="2026-11-29f";
+const APPV="2026-12-28a";
 fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV="([^"]+)"/);
  if(m&&m[1]!==APPV){let k="";try{k=sessionStorage.getItem(LS+"rv")}catch(e){}if(k!==m[1]){try{sessionStorage.setItem(LS+"rv",m[1])}catch(e){}location.reload()}}}).catch(()=>{});
 try{const P=JSON.parse(localStorage.getItem(LS+"prefs")||"{}");tab(P.start||localStorage.getItem(LS+"tab")||"resumen")}catch(e){tab("resumen")}
@@ -846,12 +953,12 @@ function settings(){openSheet(`<div class="f"><h2 class="w" style="margin:0">Aju
  <fieldset><legend>Vista</legend>
   <div class="w"><label>Apariencia</label>${segH("theme",[["","Automática"],["light","Clara"],["dark","Oscura"]])}</div>
   <div class="w"><label>Tamaño de letra</label>${segH("size",[["","Normal"],["big","Grande"],["xl","Muy grande"]])}</div>
-  <div class="w"><label>Pestaña al abrir la app</label>${selH("start",[["","La última usada"],["resumen","Resumen"],["invitados","Invitados"],["tareas","Tareas"],["proveedores","Proveedores"],["presupuesto","Presupuesto"]])}</div>
+  <div class="w"><label>Pestaña al abrir la app</label>${selH("start",[["","La última usada"],["resumen","Resumen"],["invitados","Invitados"],["tareas","Tareas"],["proveedores","Proveedores"],["presupuesto","Presupuesto"],["documentos","Docs y Pagos"]])}</div>
   <div class="w"><label>Orden de la lista de invitados</label>${selH("sort",[["name","Por nombre"],["si","Confirmados primero"],["travel","Los que viajan primero"],["group","Por grupo"]])}</div>
   <p class="w note" style="margin:0">Estos ajustes de vista son solo para este teléfono; no cambian lo que ven los demás.</p></fieldset>
  <fieldset><legend>Boda</legend>
   <div class="w"><label for="setDate">Fecha de la boda</label><input type="date" id="setDate" value="${esc(S.settings.date||"")}"></div></fieldset>
- <p class="w note" style="margin:0">Versión 15.5 · 29 nov</p></div>`);
+ <p class="w note" style="margin:0">Versión 16 · 28 dic</p></div>`);
  $("setDate").onchange=e=>{S.settings.date=e.target.value;saveSettings()};
  for(const sg of $("sheet").querySelectorAll("[data-pref]"))sg.onclick=e=>{const b=e.target.closest("button");if(!b)return;PREF[sg.dataset.pref]=b.dataset.v;for(const x of sg.children)x.setAttribute("aria-pressed",x===b);savePrefs()};
  for(const el of $("sheet").querySelectorAll("[data-psel]"))el.onchange=()=>{PREF[el.dataset.psel]=el.value;savePrefs()};
@@ -873,9 +980,9 @@ function start(){
   const fail=e=>{clearTimeout(timer);$("status").textContent=e&&e.code==="permission-denied"?"Código de acceso no válido.":"Error al cargar datos ("+(e&&e.code||"")+")."};
   db.collection("guests").onSnapshot({includeMetadataChanges:true},s=>{S.guests=s.docs.map(x=>decorate({...x.data(),id:x.id}));render();done("g",s)},fail);
   db.collection("items").onSnapshot({includeMetadataChanges:true},s=>{S.items=s.docs.map(x=>({...x.data(),id:x.id}));render();done("i",s)},fail);
-  db.collection("files").onSnapshot({includeMetadataChanges:true},s=>{S.files=s.docs.map(x=>({...x.data(),id:x.id}));renderVendors();drawFiles()},()=>{});
+  db.collection("files").onSnapshot({includeMetadataChanges:true},s=>{S.files=s.docs.map(x=>({...x.data(),id:x.id}));renderVendors();drawFiles();renderPays();renderDocs()},()=>{});
   db.collection("vendors").onSnapshot({includeMetadataChanges:true},s=>{S.vendors=s.docs.map(x=>({...x.data(),id:x.id}));render();done("v",s)},fail);
-  for(const k of ["tasks","tables","events","gifts"])db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(x=>({...x.data(),id:x.id}));render()},()=>{});
+  for(const k of ["tasks","tables","events","gifts","payments"])db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(x=>({...x.data(),id:x.id}));render()},()=>{});
   db.doc("settings/main").onSnapshot({includeMetadataChanges:true},s=>{S.settings=s.exists?JSON.parse(JSON.stringify(s.data())):{};render();done("s",s)},fail);
  }).catch(e=>{$("status").textContent="No se pudo iniciar sesión ("+(e&&e.code||"")+"). ¿Está activado el acceso anónimo en Firebase?"});
 }
