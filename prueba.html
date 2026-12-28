@@ -105,6 +105,7 @@ textarea{min-height:70px}
 .vk .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
 .vk h3{font-size:21px}.vk .why{font-size:14px;color:var(--mute)}
 .vk .vs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px;margin-top:10px}
+.vfiles{display:flex;flex-direction:column;gap:6px;margin-top:8px}.vfile{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:500 14px Jost,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}.vfile:active{border-color:var(--gold);transform:scale(.99)}.vfile .vfk{flex:none;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--blush)}.vfile .vfn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
 .vk .g{padding:10px 14px}.vk .g{background:#e6f0fb;border-color:#a9c6e8}.vk .g .tag{background:#ffffff;color:#2a1620}:root[data-theme=dark] .vk .g{background:#16263a;border-color:#2f4f75}:root[data-theme=dark] .vk .g .tag{background:#1f1218;color:#f3e7ec}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .vk .g{background:#16263a;border-color:#2f4f75}:root:not([data-theme=light]) .vk .g .tag{background:#1f1218;color:#f3e7ec}}.vk .g h3{font-size:19px}
 .st-contratado{background:var(--ok)!important;color:#fff!important}.st-descartado{text-decoration:line-through;opacity:.7}
 .files{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}.files li{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 8px;background:var(--card)}
@@ -114,15 +115,17 @@ textarea{min-height:70px}
 table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right}
 @media(max-width:600px){
  nav{position:fixed;bottom:0;left:0;right:0;margin:0;background:var(--wine);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10;justify-content:space-around}
- nav button{border-radius:12px;flex:1;padding:10px 0;font-size:13px}nav button .lg{display:none}nav button .sm{display:inline}
+ nav{gap:2px}nav button{border-radius:12px;flex:1 1 auto;padding:10px 0;font-size:clamp(11.5px,3.4vw,13px)}nav button .lg{display:none}nav button .sm{display:inline}
  .f,.f fieldset{grid-template-columns:minmax(0,1fr)}
  .cat .hd{grid-template-columns:minmax(0,1fr) 120px}.cat .hd .act{text-align:left;font-size:14px}.cat .hd .tgl{justify-self:end}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid>:last-child:nth-child(odd){grid-column:1/-1}.stat{padding:12px 14px}.stat b{font-size:26px}
  header{padding-bottom:22px}
 }
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .5s ease}}
-.beta{background:light-dark(#fff6e0,#2d2410);border:1px solid var(--gold);border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:16px}
 nav .sm{display:none}
+@media(min-width:601px) and (max-width:860px){nav button{padding:12px clamp(3px,1.1vw,10px);font-size:clamp(14px,2vw,15px);flex:1 1 auto}}
+.files .tag{margin-top:0}
+.beta{background:light-dark(#fff6e0,#2d2410);border:1px solid var(--gold);border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:16px}
 .back{margin-top:0}
 .tk{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line)}
 .tk .cb{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--gold);background:none;cursor:pointer;color:#fff;font-size:16px;line-height:1;margin-top:2px}
@@ -131,6 +134,7 @@ nav .sm{display:none}
 .tk.dn .tb b{text-decoration:line-through;opacity:.6}.tk .tb b{font-weight:500}
 .mh{font:600 22px "Cormorant Garamond",serif;margin:22px 0 2px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}.mh small{font:400 14px Jost,sans-serif;color:var(--mute)}
 .mh.late{color:var(--bad)}
+.sbar{background:var(--card);height:10px;box-shadow:inset 0 0 0 1px var(--line)}
 .tag.late{color:var(--bad)}.tag.who{background:light-dark(#e6f0fb,#16263a)}
 .nx{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card);width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .nx .d{flex:none;width:54px;text-align:center;border-radius:10px;background:var(--blush);padding:4px 0;font-size:12px;line-height:1.2;text-transform:uppercase;color:var(--mute)}.nx .d b{display:block;font:600 24px "Cormorant Garamond",serif;color:var(--ink)}
@@ -155,11 +159,12 @@ nav .sm{display:none}
   <button role="tab" data-t="tareas" aria-selected="false">Tareas</button>
   <button role="tab" data-t="proveedores" aria-selected="false"><span class="lg">Proveedores</span><span class="sm">Provee.</span></button>
   <button role="tab" data-t="presupuesto" aria-selected="false"><span class="lg">Presupuesto</span><span class="sm">Dinero</span></button>
+  <button role="tab" data-t="documentos" aria-selected="false"><span class="lg">Docs y Pagos</span><span class="sm">Docs</span></button>
   <button role="tab" data-t="mas" aria-selected="false">Más</button>
  </nav>
 </header>
 <main>
- <div class="beta"><b>Versión de prueba.</b> Tiene datos de ejemplo y se guarda solo en este teléfono o computadora. No cambia nada en la app real que usan con Erika y Vanessa.</div>
+ <div class="beta"><b>Versión de prueba.</b> Tiene datos de ejemplo y se guarda solo en este teléfono o computadora. Lo que carguen aquí, también los archivos, no pasa a la app real.</div>
  <section id="resumen">
   <div class="hero" id="hero"><div class="hero-in">
    <div class="hero-k">Nos casamos</div>
@@ -219,6 +224,28 @@ nav .sm{display:none}
   <p class="note">Planeado: lo que piensan gastar en cada categoría. Real: la suma de los gastos que agreguen. Los vuelos y hoteles de los invitados se suman solos a "Viaje y hospedaje de invitados".</p>
   <div id="cats"></div>
  </section>
+ <section id="documentos" hidden>
+  <h2 style="margin:0">Docs y Pagos</h2>
+  <div class="grid" id="dStats" style="margin-top:16px"></div>
+  <div class="row" style="justify-content:space-between;margin-top:28px">
+   <h2 style="margin:0">Pagos y Recibos</h2>
+   <button class="btn" id="addPay">+ Registrar pago</button>
+  </div>
+  <p class="note">Registro detallado de cada pago, lo que falta por vencer y sus recibos. No cambia los montos de Presupuesto ni de Proveedores.</p>
+  <div class="row"><div class="seg" id="fPay"><button data-v="all" aria-pressed="true">Todos</button><button data-v="pagado" aria-pressed="false">Pagados</button><button data-v="pendiente" aria-pressed="false">Pendientes</button></div></div>
+  <div class="cards" id="pList"></div>
+  <div class="row" style="justify-content:space-between;margin-top:32px">
+   <h2 style="margin:0">Documentación</h2>
+   <button class="btn" id="addDoc">+ Subir documento</button>
+  </div>
+  <p class="note">Los documentos generales de la boda y los de cada proveedor, todos en un solo lugar.</p>
+  <div class="row">
+   <input id="docQ" type="search" placeholder="Buscar documento por nombre" aria-label="Buscar documento por nombre" style="flex:1 1 240px">
+   <div class="seg" id="fDoc"><button data-v="all" aria-pressed="true">Todos</button><button data-v="contrato" aria-pressed="false">Contratos</button><button data-v="formulario" aria-pressed="false">Formularios</button><button data-v="recibo" aria-pressed="false">Recibos</button><button data-v="factura" aria-pressed="false">Facturas</button><button data-v="propuesta" aria-pressed="false">Propuestas</button><button data-v="otro" aria-pressed="false">Otros</button></div>
+  </div>
+  <div id="docList" style="margin-top:14px"></div>
+ </section>
+
  <section id="tareas" hidden>
   <div class="row" style="justify-content:space-between">
    <h2 style="margin:0">Lista de tareas</h2>
@@ -227,7 +254,7 @@ nav .sm{display:none}
   <div class="grid" id="tStats" style="margin-top:16px"></div>
   <p class="note">Las tareas sugeridas se fechan solas contando hacia atrás desde el día de la boda. Asignen cada una a quien la va a hacer y márquenla al terminar.</p>
   <div class="row"><div class="seg" id="fTask"><button data-v="todo" aria-pressed="true">Pendientes</button><button data-v="done" aria-pressed="false">Hechas</button><button data-v="all" aria-pressed="false">Todas</button></div>
-  <div class="seg" id="fWho"><button data-v="" aria-pressed="true">Todos</button><button data-v="Luis" aria-pressed="false">Luis</button><button data-v="Erika" aria-pressed="false">Erika</button><button data-v="Vanessa" aria-pressed="false">Vanessa</button></div></div>
+  <div class="seg" id="fWho"><button data-v="" aria-pressed="true">Todos</button><button data-v="Luis" aria-pressed="false">Luis</button><button data-v="Erika" aria-pressed="false">Erika</button><button data-v="Vanessa" aria-pressed="false">Vanessa</button><button data-v="Sarita" aria-pressed="false">Sarita</button></div></div>
   <div id="tList"></div>
  </section>
 
@@ -274,13 +301,9 @@ nav .sm{display:none}
   <div class="cards" id="rList"></div>
  </section>
  <p class="status" id="status">Datos de ejemplo guardados en este dispositivo.</p>
- <p class="status" style="margin-top:4px">Versión de prueba 15 · 29 nov</p>
+ <p class="status" style="margin-top:4px">Versión de prueba 16 · 28 dic</p>
 </main>
 
-<div class="ov" id="gate" hidden><div class="sheet"><form id="gateF" class="f"><h2 class="w" style="margin:0">Bienvenidos</h2>
- <p class="w note" style="margin:0">Escribe el código de acceso de la boda. Si te mandaron un enlace por mensaje, ábrelo y entrarás directo.</p>
- <div class="w"><label for="gateCode">Código de acceso</label><input id="gateCode" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
- <div class="w row" style="justify-content:flex-end"><button class="btn">Entrar</button></div></form></div></div>
 <div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
 
 <script>
@@ -322,7 +345,7 @@ const VK=[
 const VKN=Object.fromEntries(VK.map(v=>[v[0],v]));
 const VST=[["buscando","Buscando"],["cotizado","Cotizado"],["contratado","Contratado"],["descartado","Descartado"]];
 const CATN=Object.fromEntries(CATS.map(c=>[c[0],c[1]]));
-const S={showComp:{},files:[],guests:[],items:[],vendors:[],tasks:[],tables:[],events:[],gifts:[],tf:"todo",who:"",gf:"all",vf:"all",settings:{},filter:"all",q:"",open:{}};
+const S={showComp:{},files:[],guests:[],items:[],vendors:[],tasks:[],tables:[],events:[],gifts:[],payments:[],pf:"all",df:"all",dq:"",tf:"todo",who:"",gf:"all",vf:"all",settings:{},filter:"all",q:"",open:{}};
 let db=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -337,9 +360,16 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const fdate=d=>d?new Date(d+"T12:00").toLocaleDateString("es",{day:"numeric",month:"short"}):"";
 
 /* ---------- almacenamiento ---------- */
+/* en la prueba los archivos se guardan en este dispositivo: la lista con los demás datos y los pedazos en IndexedDB */
+const idb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open("bodaLEprueba",1);o.onupgradeneeded=()=>o.result.createObjectStore("chunks");o.onerror=()=>rej(o.error);
+ o.onsuccess=()=>{const tx=o.result.transaction("chunks",mode),rq=fn(tx.objectStore("chunks"));tx.oncomplete=()=>{o.result.close();res(rq.result)};tx.onerror=tx.onabort=()=>{o.result.close();rej(tx.error)}}});
+const LOCALF={collection:c=>({doc:id=>c==="chunks"?{set:o=>idb("readwrite",s=>s.put(o,id)),delete:()=>idb("readwrite",s=>s.delete(id)),get:()=>idb("readonly",s=>s.get(id)).then(o=>({exists:!!o,data:()=>o}))}
+ :{set:async o=>{S.files=S.files.filter(f=>f.id!==id).concat({...o,id});filesChanged()},update:async o=>{S.files=S.files.map(f=>f.id===id?{...f,...o}:f);filesChanged()},delete:async()=>{S.files=S.files.filter(f=>f.id!==id);filesChanged()}}})};
+function filesChanged(){saveLocal();render();drawFiles()}
+const fdb=()=>LOCALF;
 const LS="bodaLEprueba";
 function local(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}}
-function saveLocal(){if(db)return;try{localStorage.setItem(LS,JSON.stringify({guests:S.guests,items:S.items,vendors:S.vendors,settings:S.settings,tasks:S.tasks,tables:S.tables,events:S.events,gifts:S.gifts}))}catch(e){}}
+function saveLocal(){if(db)return;try{localStorage.setItem(LS,JSON.stringify({guests:S.guests,items:S.items,vendors:S.vendors,settings:S.settings,tasks:S.tasks,tables:S.tables,events:S.events,gifts:S.gifts,payments:S.payments,files:S.files}))}catch(e){}}
 function upsert(kind,obj){
  if(kind==="guests")decorate(obj);const arr=S[kind],i=arr.findIndex(x=>x.id===obj.id);if(i<0)arr.push(obj);else arr[i]=obj;
  if(db)db.collection(kind).doc(obj.id).set(obj).catch(err);else saveLocal();render();
@@ -376,18 +406,33 @@ const VGRP={
  vSearch:["Proveedores buscando",v=>!v.status||v.status==="buscando"],
  vDates:["Próximas citas y pagos",v=>v.next&&v.status!=="descartado"]};
 function vCard(v,kind){const SL=Object.fromEntries(VST);const due=num(v.quote)-num(v.paid);
- return `<button class="g ${v.status==="descartado"?"st-descartado":""}" data-v="${esc(v.id)}"><h3><span>${esc(v.name)}</span><span class="money" style="font-size:17px">${num(v.quote)?fmt(num(v.quote)):""}</span></h3>
+ const fl=S.files.filter(f=>f.v===v.id).sort((a,b)=>(b.at||"").localeCompare(a.at||""));const FK=Object.fromEntries(FKIND);
+ return `<div role="button" tabindex="0" class="g ${v.status==="descartado"?"st-descartado":""}" data-v="${esc(v.id)}"><h3><span>${esc(v.name)}</span><span class="money" style="font-size:17px">${num(v.quote)?fmt(num(v.quote)):""}</span></h3>
   ${kind?`<div class="meta" style="margin:0 0 2px">${esc((VKN[v.kind]||VKN.otro)[1])}</div>`:""}
-  <span class="tag st-${esc(v.status)}">${esc(SL[v.status]||"Buscando")}</span>${v.contract?`<span class="tag">Contrato firmado</span>`:""}${v.next?`<span class="tag">${esc(fdate(v.next))}</span>`:""}${(()=>{const c=S.files.filter(f=>f.v===v.id).length;return c?`<span class="tag">${c} ${c>1?"archivos":"archivo"}</span>`:""})()}
+  <span class="tag st-${esc(v.status)}">${esc(SL[v.status]||"Buscando")}</span>${v.contract?`<span class="tag">Contrato firmado</span>`:""}${v.next?`<span class="tag">${esc(fdate(v.next))}</span>`:""}
   ${v.status==="contratado"&&due>0?`<div class="meta money">Falta por pagar: ${fmt(due)}</div>`:""}
-  ${v.contact||v.phone?`<div class="meta">${esc([v.contact,v.phone].filter(Boolean).join(" · "))}</div>`:""}</button>`}
+  ${v.contact||v.phone?`<div class="meta">${esc([v.contact,v.phone].filter(Boolean).join(" · "))}</div>`:""}
+  ${fl.length?`<div class="vfiles">${fl.map(f=>`<button type="button" class="vfile" data-vf="${esc(f.id)}" aria-label="Abrir ${esc(f.name)}"><span class="vfk">${fIcon(f)} ${esc(FK[f.kind]||"Archivo")}</span><span class="vfn">${esc(f.name)}</span></button>`).join("")}</div>`:""}</div>`}
+function vFileClick(e,back){const b=e.target.closest("[data-vf]");if(!b)return false;e.stopPropagation();const f=S.files.find(x=>x.id===b.dataset.vf);if(f){S.back=back||null;viewFile(f)}return true}
 function openVGroup(k){const G=VGRP[k];S.grp=k;S.inGroup=true;
  let list=S.vendors.filter(G[1]);list.sort(k==="vDates"?(a,b)=>a.next.localeCompare(b.next):k==="vToPay"?(a,b)=>(num(b.quote)-num(b.paid))-(num(a.quote)-num(a.paid)):(a,b)=>(a.name||"").localeCompare(b.name||""));
  const due=list.reduce((s,v)=>s+Math.max(0,num(v.quote)-num(v.paid)),0);
  openSheet(`<h2 style="margin:0">${esc(G[0])}</h2><p class="note" style="margin:4px 0 0">${list.length} proveedores${k==="vToPay"||k==="vHired"?` · <span class="money">${fmt(due)}</span> por pagar`:""}</p>
  <div class="vk" style="border:0;padding-top:4px"><div class="vs" id="grpList">${list.length?list.map(v=>vCard(v,1)).join(""):`<div class="empty" style="grid-column:1/-1">No hay proveedores en este grupo.</div>`}</div></div>`);
- $("grpList").onclick=e=>{const c=e.target.closest("[data-v]");if(!c)return;S.inGroup=false;vendorForm(S.vendors.find(v=>v.id===c.dataset.v))};}
-function openGroup(k){if(VGRP[k])return openVGroup(k);const G=GRP[k];if(!G)return;S.grp=k;S.inGroup=true;
+ $("grpList").onclick=e=>{if(vFileClick(e,()=>openVGroup(k)))return;const c=e.target.closest("[data-v]");if(!c)return;S.inGroup=false;vendorForm(S.vendors.find(v=>v.id===c.dataset.v))};}
+const TGRP={
+ tAll:["Todas las tareas",t=>true],
+ tDone:["Tareas hechas",t=>t.done],
+ tTodo:["Tareas pendientes",t=>!t.done],
+ tLate:["Tareas atrasadas",t=>!t.done&&t.due&&t.due<todayS()],
+ tMonth:["Pendientes de este mes",t=>!t.done&&t.due&&t.due.slice(0,7)===todayS().slice(0,7)]};
+function openTGroup(k){const G=TGRP[k];S.grp=k;S.inGroup=true;
+ const list=S.tasks.filter(G[1]).sort((a,b)=>(a.done-b.done)||(a.due||"9").localeCompare(b.due||"9"));
+ openSheet(`<h2 style="margin:0">${esc(G[0])}</h2><p class="note" style="margin:4px 0 0">${list.length} ${list.length===1?"tarea":"tareas"}</p>
+ <div id="grpList">${list.length?list.map(taskRow).join(""):`<div class="empty">No hay tareas en este grupo.</div>`}</div>`);
+ $("grpList").onclick=e=>{const d=e.target.closest("[data-tdone]");if(d){const t=S.tasks.find(x=>x.id===d.dataset.tdone);if(t){t.done=!t.done;upsert("tasks",t)}return}
+  const c=e.target.closest("[data-task]");if(c){S.inGroup=false;taskForm(S.tasks.find(x=>x.id===c.dataset.task))}};}
+function openGroup(k){if(VGRP[k])return openVGroup(k);if(TGRP[k])return openTGroup(k);const G=GRP[k];if(!G)return;S.grp=k;S.inGroup=true;
  const list=S.guests.filter(G[1]).sort(gsort);const ppl=list.reduce((s,g)=>s+head(g),0);
  const cost=list.reduce((s,g)=>s+travelCost(g),0);
  openSheet(`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">${esc(G[0])}</h2><p class="note" style="margin:4px 0 0">${list.length} invitaciones · ${ppl} personas${cost?` · <span class="money">${fmt(cost)}</span> en viajes`:""}</p></div></div>
@@ -415,7 +460,7 @@ function render(){
  $("ovBudget").innerHTML=bs;$("bStats").innerHTML=bs;
  const top=CATS.filter(c=>planned(c[0])||catActual(c[0])).sort((a,b)=>catActual(b[0])-catActual(a[0])).slice(0,6);
  $("ovCats").innerHTML=top.length?top.map(c=>barRow(c)).join(""):`<div class="empty">Aún no hay montos. Ve a Presupuesto, escribe el total y reparte por categoría.</div>`;
- renderGuests();renderCats();renderVendors();renderTasks();renderTables();renderDay();renderGifts();renderNext();
+ renderGuests();renderCats();renderVendors();renderTasks();renderTables();renderDay();renderGifts();renderNext();renderPays();renderDocs();
  if(S.inGroup&&!$("ov").hidden){const sc=$("sheet").scrollTop;openGroup(S.grp);$("sheet").scrollTop=sc}
 }
 function renderVendors(){
@@ -529,17 +574,26 @@ function itemForm(it,cat){
   upsert("items",{id:it.id,...o,actual:num(o.actual),paid:num(o.paid)});S.open[o.cat]=true;closeSheet();render()};
 }
 /* ---------- archivos de proveedores (se guardan en la base de datos en pedazos) ---------- */
-const FKIND=[["propuesta","Propuesta"],["factura","Factura"],["recibo","Recibo de pago"],["contrato","Contrato"],["otro","Otro"]];
+const FKIND=[["propuesta","Propuesta"],["factura","Factura"],["recibo","Recibo"],["contrato","Contrato"],["formulario","Formulario"],["id","Identificación"],["video","Video de muestra"],["otro","Otro"]];
+const ytId=u=>{const m=String(u||"").match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);return m?m[1]:""};
+const isLink=f=>f&&f.type==="link";
+const fIcon=f=>isLink(f)?(ytId(f.url)?"▶️":"🔗"):/^image\//.test(f.type)?"🖼️":"📄";
+const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}};
+const EXT={doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",xls:"application/vnd.ms-excel",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",ppt:"application/vnd.ms-powerpoint",pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation",csv:"text/csv",txt:"text/plain",rtf:"application/rtf",pdf:"application/pdf",pages:"application/vnd.apple.pages",numbers:"application/vnd.apple.numbers",key:"application/vnd.apple.keynote",zip:"application/zip",mp4:"video/mp4",mov:"video/quicktime"};
+const typeOf=f=>f.type||EXT[(f.name.split(".").pop()||"").toLowerCase()]||"application/octet-stream";
 const CH=700000,MAXB=15*1024*1024;
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
-function drawFiles(){const box=$("filesBox");if(!box||!S.fileVendor)return;const v=S.fileVendor,isNew=!S.vendors.some(x=>x.id===v.id);
- if(!db){box.innerHTML=`<p class="note" style="margin:0">En la versión de prueba no se suben archivos. En la app real esto sigue funcionando igual.</p>`;return}
+function drawFiles(){const box=$("filesBox");if(!box||!S.fileVendor)return;const keepU=$("lUrl")?$("lUrl").value:"",keepN=$("lName")?$("lName").value:"",keepK=$("fKind")?$("fKind").value:"";const v=S.fileVendor,isNew=!S.vendors.some(x=>x.id===v.id);
+ if(!fdb()){box.innerHTML=`<p class="note" style="margin:0">Los archivos necesitan conexión con la nube.</p>`;return}
  if(isNew){box.innerHTML=`<p class="note" style="margin:0">Guarda el proveedor primero y luego ábrelo otra vez para adjuntar propuestas, facturas o recibos.</p>`;return}
  const fl=S.files.filter(f=>f.v===v.id).sort((a,b)=>(b.at||"").localeCompare(a.at||""));const FK=Object.fromEntries(FKIND);
- box.innerHTML=`${fl.length?`<ul class="files">${fl.map(f=>`<li><button type="button" class="fopen" data-f="${esc(f.id)}"><b>${esc(f.name)}</b><span class="note"><span class="tag">${esc(FK[f.kind]||"Otro")}</span> ${esc(kb(f.size||0))} · ${esc(fdate((f.at||"").slice(0,10)))}</span></button><button type="button" class="fdel" data-fd="${esc(f.id)}" aria-label="Eliminar archivo">Eliminar</button></li>`).join("")}</ul>`:`<p class="note" style="margin:0 0 8px">Todavía no hay archivos. Sube aquí las propuestas, facturas y recibos que mande este proveedor.</p>`}
+ box.innerHTML=`${fl.length?`<ul class="files">${fl.map(f=>`<li><button type="button" class="fopen" data-f="${esc(f.id)}"><b>${esc(f.name)}</b><span class="note"><span class="tag">${fIcon(f)} ${esc(FK[f.kind]||"Otro")}</span> ${esc(isLink(f)?hostOf(f.url):kb(f.size||0))} · ${esc(fdate((f.at||"").slice(0,10)))}</span></button><button type="button" class="fdel" data-fd="${esc(f.id)}" aria-label="Eliminar">Eliminar</button></li>`).join("")}</ul>`:`<p class="note" style="margin:0 0 8px">Todavía no hay archivos. Sube aquí las propuestas, facturas y recibos que mande este proveedor, o pega el link de un video de muestra.</p>`}
  <div class="row"><select id="fKind" style="flex:1 1 150px">${FKIND.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join("")}</select>
- <label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer">+ Subir archivo<input type="file" id="fIn" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt" style="position:absolute;width:1px;height:1px;opacity:0"></label></div>
- <div class="note" id="fMsg">PDF, fotos o documentos de hasta 15 MB. Todos los que usan la app los pueden ver.</div>`;
+ <label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer">+ Subir archivo<input type="file" id="fIn" multiple style="position:absolute;width:1px;height:1px;opacity:0"></label></div>
+ <div class="row" style="margin-top:8px"><input id="lUrl" type="text" inputmode="url" enterkeyhint="done" autocapitalize="off" autocorrect="off" placeholder="Pega un link de YouTube u otra página" style="flex:1 1 200px"><input id="lName" type="text" placeholder="Nombre (opcional)" style="flex:1 1 140px"><button type="button" class="btn ghost" id="lAdd">+ Añadir link</button></div>
+ <div class="note" id="fMsg">Fotos, PDF, Word, Excel, PowerPoint u otros documentos de hasta 15 MB, y links de YouTube. Todos los que usan la app los pueden ver.</div>`;
+ $("lUrl").value=keepU;$("lName").value=keepN;if(keepK)$("fKind").value=keepK;
+ $("lAdd").onclick=()=>addLink(v,$("lUrl").value,$("lName").value,$("fKind").value);$("lUrl").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("lAdd").click()}};
  $("fIn").onchange=async e=>{const files=[...e.target.files];e.target.value="";for(const f of files)await upFile(v,f,$("fKind").value)};
  box.onclick=e=>{const o=e.target.closest("[data-f]");if(o){const f=S.files.find(x=>x.id===o.dataset.f);const keep={...v,...formObj($("vf"))};S.back=()=>vendorForm(keep);viewFile(f);return}
   const d=e.target.closest("[data-fd]");if(d){if(d.dataset.sure){const f=S.files.find(x=>x.id===d.dataset.fd);if(f)delFile(f)}else{d.dataset.sure=1;d.textContent="¿Seguro? Toca otra vez"}}};}
@@ -550,16 +604,23 @@ const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>re
 async function upFile(v,file,kind){const msg=t=>{const m=$("fMsg");if(m)m.textContent=t};
  try{const f2=await shrink(file);if(f2.size>MAXB){msg(`"${file.name}" pesa ${kb(f2.size)}; el máximo es 15 MB.`);return}
   const data=await b64(f2),n=Math.ceil(data.length/CH)||1,id=uid();
-  for(let i=0;i<n;i++){msg(`Subiendo "${file.name}"… ${Math.round(i/n*100)}%`);await db.collection("chunks").doc(id+"_"+i).set({f:id,i,d:data.slice(i*CH,(i+1)*CH)})}
-  await db.collection("files").doc(id).set({v:v.id,name:file.name,type:f2.type||"application/octet-stream",size:f2.size,kind,n,at:new Date().toISOString()});
-  msg(`"${file.name}" se subió.`)}catch(e){msg("No se pudo subir el archivo: "+(e&&(e.code||e.message)||"error"))}}
-async function delFile(f){try{await db.collection("files").doc(f.id).delete();for(let i=0;i<(f.n||1);i++)await db.collection("chunks").doc(f.id+"_"+i).delete()}catch(e){err(e)}}
-async function viewFile(f){if(!f)return;openSheet(`<h2 style="margin:0">${esc(f.name)}</h2><p class="note" id="vMsg">Abriendo…</p><div id="vBody"></div>`);
- try{const parts=[];for(let i=0;i<(f.n||1);i++){const d=await db.collection("chunks").doc(f.id+"_"+i).get();if(!d.exists)throw new Error("falta una parte del archivo");parts.push(d.data().d);if($("vMsg"))$("vMsg").textContent=`Abriendo… ${Math.round((i+1)/(f.n||1)*100)}%`}
+  for(let i=0;i<n;i++){msg(`Subiendo "${file.name}"… ${Math.round(i/n*100)}%`);await fdb().collection("chunks").doc(id+"_"+i).set({f:id,i,d:data.slice(i*CH,(i+1)*CH)})}
+  await fdb().collection("files").doc(id).set({v:v.id,name:file.name,type:typeOf(f2),size:f2.size,kind,n,at:new Date().toISOString()});
+  msg(`"${file.name}" se subió.`);return id}catch(e){msg("No se pudo subir el archivo: "+(e&&(e.code||e.message)||"error"))}}
+async function addLink(v,url,name,kind){const msg=t=>{const m=$("fMsg");if(m)m.textContent=t};url=String(url||"").trim();const mU=url.match(/https?:\/\/\S+/i)||url.match(/(?:www\.|youtu\.be\/|youtube\.com\/)\S+/i);if(mU)url=mU[0];if(url&&!/^https?:\/\//i.test(url))url="https://"+url;
+ try{if(!url||/\s/.test(url))throw 0;new URL(url)}catch(e){msg("Pega un link completo, por ejemplo https://youtu.be/…");if($("lUrl"))$("lUrl").focus();return}
+ const yt=ytId(url);if(yt&&kind==="propuesta")kind="video";
+ const doc={v:v.id,name:String(name||"").trim()||(yt?"Video de YouTube":hostOf(url)),type:"link",url,kind,n:0,size:0,at:new Date().toISOString()};if($("lUrl"))$("lUrl").value="";if($("lName"))$("lName").value="";msg(`Guardando "${doc.name}"…`);
+ try{const id=uid();await fdb().collection("files").doc(id).set(doc);msg(`"${doc.name}" se guardó.`);return id}catch(e){if($("lUrl")&&!$("lUrl").value)$("lUrl").value=url;msg("No se pudo guardar el link: "+(e&&(e.code||e.message)||"error"))}}
+async function delFile(f){try{await fdb().collection("files").doc(f.id).delete();if(!isLink(f))for(let i=0;i<(f.n||1);i++)await fdb().collection("chunks").doc(f.id+"_"+i).delete()}catch(e){err(e)}}
+async function viewFile(f){if(!f)return;if(isLink(f)){const yt=ytId(f.url);if(!yt){window.open(f.url,"_blank","noopener");if(S.back){const b=S.back;S.back=null;b()}return}
+ openSheet(`<h2 style="margin:0">${esc(f.name)}</h2><p class="note"><a href="${esc(f.url)}" target="_blank" rel="noopener">Abrir en YouTube</a></p><div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/${yt}?playsinline=1&rel=0" title="${esc(f.name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>`);return}
+ openSheet(`<h2 style="margin:0">${esc(f.name)}</h2><p class="note" id="vMsg">Abriendo…</p><div id="vBody"></div>`);
+ try{const parts=[];for(let i=0;i<(f.n||1);i++){const d=await fdb().collection("chunks").doc(f.id+"_"+i).get();if(!d.exists)throw new Error("falta una parte del archivo");parts.push(d.data().d);if($("vMsg"))$("vMsg").textContent=`Abriendo… ${Math.round((i+1)/(f.n||1)*100)}%`}
   const bin=atob(parts.join("")),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
-  const url=URL.createObjectURL(new Blob([u8],{type:f.type}));if(!$("vBody"))return;
+  const url=URL.createObjectURL(new Blob([u8],{type:typeOf(f)}));if(!$("vBody"))return;
   $("vMsg").innerHTML=`${esc(kb(f.size||0))} · <a href="${url}" target="_blank" rel="noopener">Abrir en pantalla completa</a> · <a href="${url}" download="${esc(f.name)}">Descargar</a>`;
-  $("vBody").innerHTML=/^image\//.test(f.type)?`<img src="${url}" alt="${esc(f.name)}" style="width:100%;border-radius:12px">`:f.type==="application/pdf"?`<iframe src="${url}" title="${esc(f.name)}" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:12px"></iframe>`:`<p class="note">Este tipo de archivo no se puede mostrar aquí; usa "Abrir en pantalla completa" o "Descargar".</p>`}
+  $("vBody").innerHTML=/^image\//.test(f.type)?`<img src="${url}" alt="${esc(f.name)}" style="width:100%;border-radius:12px">`:f.type==="application/pdf"?`<iframe src="${url}" title="${esc(f.name)}" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:12px"></iframe>`:`<p class="note">Este tipo de documento no se puede mostrar dentro de la app. Toca "Abrir en pantalla completa" para verlo, o "Descargar" para guardarlo en tu teléfono.</p>`}
  catch(e){if($("vMsg"))$("vMsg").textContent="No se pudo abrir el archivo: "+(e&&(e.code||e.message)||"error")}}
 function vendorForm(v,kind){
  v=v||{id:uid(),kind:kind||"foto",status:"buscando"};const isNew=!S.vendors.some(x=>x.id===v.id);
@@ -576,8 +637,11 @@ function vendorForm(v,kind){
  <div class="w row" style="justify-content:space-between"><div>${isNew?"":`<button type="button" class="btn danger" id="del">Eliminar</button>`}</div>
  <div class="row"><button type="button" class="btn ghost" id="cancel">Cancelar</button><button class="btn">Guardar</button></div></div></form>`);
  S.fileVendor=v;drawFiles();
- wireDel(()=>{for(const f of S.files.filter(f=>f.v===v.id))delFile(f);remove("vendors",v.id)});
+ wireDel(()=>{const used=new Set(S.payments.map(p=>p.receiptFileId));
+  for(const f of S.files.filter(f=>f.v===v.id)){if(used.has(f.id))fdb().collection("files").doc(f.id).update({v:""}).catch(err);else delFile(f)} /* el recibo de un pago registrado no se pierde */
+  remove("vendors",v.id)});
  $("vf").onsubmit=e=>{e.preventDefault();const o=formObj(e.target);if(!o.name.trim()){$("f_name").focus();return}
+  if(!isNew&&$("lUrl")&&$("lUrl").value.trim())addLink(v,$("lUrl").value,$("lName").value,$("fKind").value);
   upsert("vendors",{id:v.id,...o,quote:num(o.quote),paid:num(o.paid),deposit:num(o.deposit)});closeSheet()};
 }
 function formObj(f){const o={};for(const el of f.elements){if(!el.name)continue;o[el.name]=el.type==="checkbox"?el.checked:el.value}return o}
@@ -587,7 +651,10 @@ function wireDel(fn,msg){$("cancel").onclick=closeSheet;const d=$("del");if(!d)r
 /* ---------- NUEVO: tareas, mesas, el día, regalos ---------- */
 const MEALS=[["","Sin elegir"],["carne","Carne"],["pollo","Pollo"],["pescado","Pescado"],["vegetariano","Vegetariano"],["infantil","Menú infantil"]];
 const MEALN=Object.fromEntries(MEALS.filter(m=>m[0]));
-const WHO=[["","Sin asignar"],["Luis","Luis"],["Erika","Erika"],["Ambos","Luis y Erika"],["Vanessa","Vanessa"]];
+const WHO=[["","Sin asignar"],["Luis","Luis"],["Erika","Erika"],["Ambos","Luis y Erika"],["Vanessa","Vanessa"],["LuisVanessa","Luis y Vanessa"],["ErikaVanessa","Erika y Vanessa"],["Sarita","Sarita"],["LuisSarita","Luis y Sarita"],["ErikaSarita","Erika y Sarita"],["VanessaSarita","Vanessa y Sarita"]];
+const WHON=Object.fromEntries(WHO.filter(w=>w[0]));
+const WHOP={Ambos:["Luis","Erika"],LuisVanessa:["Luis","Vanessa"],ErikaVanessa:["Erika","Vanessa"],LuisSarita:["Luis","Sarita"],ErikaSarita:["Erika","Sarita"],VanessaSarita:["Vanessa","Sarita"]};
+const whoHas=(w,p)=>w===p||(WHOP[w]||[]).includes(p);
 const todayS=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const addDays=(ds,n)=>{const d=new Date(ds+"T12:00");d.setDate(d.getDate()+Math.round(n));return d.toISOString().slice(0,10)};
 const wDate=()=>S.settings.date||addDays(todayS(),365);
@@ -603,20 +670,22 @@ const pName=key=>{const p=people().find(x=>x.key===key);return p?p.name:null};
 
 /* tareas sugeridas: meses antes de la boda */
 const TT=[[12,"Definir el presupuesto total y quién aporta","Ambos"],[12,"Hacer la lista preliminar de invitados","Ambos"],[11,"Visitar y reservar el lugar de la recepción","Ambos"],[11,"Reservar la ceremonia y el oficiante","Erika"],[10,"Contratar wedding planner o coordinadora","Ambos"],[10,"Contratar fotógrafo y videógrafo","Erika"],[10,"Pedir tarifa de grupo en hoteles para invitados","Vanessa"],[9,"Contratar banquete y barra de bebidas","Luis"],[9,"Enviar save the date, sobre todo a quienes viajan","Vanessa"],[9,"Elegir y comprar el vestido de novia","Erika"],[8,"Contratar DJ o música en vivo","Luis"],[8,"Crear la página web de la boda","Luis"],[7,"Contratar florista y decoración","Erika"],[7,"Elegir padrinos y damas","Ambos"],[6,"Reservar transporte de novios e invitados","Luis"],[6,"Planear la luna de miel y revisar pasaportes","Ambos"],[6,"Ayudar a los invitados de fuera con sus vuelos","Vanessa"],[5,"Degustación del banquete","Ambos"],[5,"Prueba de pastel y elegir diseño","Erika"],[5,"Comprar los anillos","Luis"],[4,"Traje del novio","Luis"],[4,"Diseñar y ordenar las invitaciones","Erika"],[3,"Prueba de maquillaje y peinado","Erika"],[3,"Trámites civiles y documentos para casarse","Ambos"],[2.5,"Enviar las invitaciones","Vanessa"],[2,"Elegir canciones: entrada, primer baile y salida","Ambos"],[2,"Comprar recuerdos y regalos para padrinos","Erika"],[1.5,"Fecha límite para confirmar asistencia","Vanessa"],[1,"Llamar a quienes no han confirmado","Vanessa"],[1,"Hacer el plan de mesas","Ambos"],[1,"Dar el número final de personas al banquete","Luis"],[1,"Última prueba del vestido","Erika"],[.5,"Confirmar el horario del día con cada proveedor","Vanessa"],[.5,"Preparar sobres con pagos finales y propinas","Luis"],[.25,"Ensayo de la ceremonia","Ambos"],[.1,"Entregar a la coordinadora mesas y horario","Vanessa"],[-.5,"Mandar tarjetas de agradecimiento","Ambos"]];
-function seedTasks(){if(S.tasks.length)return 0;const w=wDate(),have=new Set(S.tasks.map(t=>t.title));let n=0;
- for(const [m,t,who] of TT){if(have.has(t))continue;S.tasks.push({id:uid(),title:t,who,due:addDays(w,-m*30.4),done:false});n++}saveLocal();render();return n}
+function putMany(kind,objs){for(const o of objs){const i=S[kind].findIndex(x=>x.id===o.id);if(i<0)S[kind].push(o);else S[kind][i]=o;if(db)db.collection(kind).doc(o.id).set(JSON.parse(JSON.stringify(o))).catch(err)}if(!db)saveLocal();render()}
+function seedTasks(){if(S.tasks.length)return 0;const w=wDate(),have=new Set(S.tasks.map(t=>t.title)),add=[];
+ for(const [m,t,who] of TT){if(have.has(t))continue;add.push({id:uid(),title:t,who,due:addDays(w,-m*30.4),done:false})}putMany("tasks",add);return add.length}
 const MES=d=>{const x=new Date(d+"T12:00").toLocaleDateString("es",{month:"long",year:"numeric"});return x.charAt(0).toUpperCase()+x.slice(1)};
 function taskRow(t){const late=!t.done&&t.due&&t.due<todayS();
  return `<div class="tk${t.done?" dn":""}"><button class="cb" data-tdone="${esc(t.id)}" aria-pressed="${!!t.done}" aria-label="Marcar como hecha">${t.done?"✓":""}</button>
- <button class="tb" data-task="${esc(t.id)}"><b>${esc(t.title)}</b><br>${t.due?`<span class="tag${late?" late":""}">${late?"Atrasada · ":""}${esc(fdate(t.due))}</span>`:""}${t.who?`<span class="tag who">${esc(t.who==="Ambos"?"Luis y Erika":t.who)}</span>`:""}${t.notes?`<span class="note"> · ${esc(t.notes)}</span>`:""}</button></div>`}
+ <button class="tb" data-task="${esc(t.id)}"><b>${esc(t.title)}</b><br>${t.due?`<span class="tag${late?" late":""}">${late?"Atrasada · ":""}${esc(fdate(t.due))}</span>`:""}${t.who?`<span class="tag who">${esc(WHON[t.who]||t.who)}</span>`:""}${t.notes?`<span class="note"> · ${esc(t.notes)}</span>`:""}</button></div>`}
 function renderTasks(){const T=S.tasks,td=todayS(),done=T.filter(t=>t.done).length,late=T.filter(t=>!t.done&&t.due&&t.due<td).length;
  const mo=td.slice(0,7),thisM=T.filter(t=>!t.done&&t.due&&t.due.slice(0,7)===mo).length;
  const pct=T.length?Math.round(done/T.length*100):0;
- const st=stat("Tareas hechas",`${done} de ${T.length}`,`${pct}% listo`)+stat("Atrasadas",late,late?"revísenlas pronto":"¡al día!")+stat("Para este mes",thisM,"pendientes");
- $("tStats").innerHTML=st;$("ovTasks").innerHTML=st+`<div class="stat" style="grid-column:1/-1"><small>Avance</small><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+ const st=stat("Tareas hechas",`${done} de ${T.length}`,`${pct}% listo`,"tDone")+stat("Pendientes",T.length-done,"por hacer","tTodo")+stat("Atrasadas",late,late?"revísenlas pronto":"¡al día!","tLate")+stat("Para este mes",thisM,"pendientes","tMonth");
+ const av=`<button type="button" class="stat tap" data-grp="tAll" style="grid-column:1/-1"><small>Avance · ${pct}%</small><div class="bar sbar"><i style="width:${pct}%"></i></div><em>Ver todas las tareas ›</em></button>`;
+ $("tStats").innerHTML=st;$("ovTasks").innerHTML=st+av;
  $("seedTasks").style.display=T.length?"none":"";
  if(!T.length){$("tList").innerHTML=`<div class="empty">No hay tareas todavía. Toquen "Cargar tareas sugeridas" para empezar con la lista típica de una boda, fechada desde su día.</div>`;return}
- const L=T.filter(t=>(S.tf==="all"||(S.tf==="done"?t.done:!t.done))&&(!S.who||t.who===S.who||(t.who==="Ambos"&&(S.who==="Luis"||S.who==="Erika")))).sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"));
+ const L=T.filter(t=>(S.tf==="all"||(S.tf==="done"?t.done:!t.done))&&(!S.who||whoHas(t.who,S.who))).sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"));
  if(!L.length){$("tList").innerHTML=`<div class="empty">Nada en esta vista.</div>`;return}
  const grp=[];for(const t of L){const k=!t.done&&t.due&&t.due<td?"late":(t.due||"").slice(0,7)||"sin";let g=grp.find(x=>x.k===k);if(!g)grp.push(g={k,ts:[]});g.ts.push(t)}
  grp.sort((a,b)=>a.k==="late"?-1:b.k==="late"?1:a.k.localeCompare(b.k));
@@ -633,7 +702,7 @@ function taskForm(t){t=t||{id:uid(),who:"",done:false};const isNew=!S.tasks.some
 
 /* próximas fechas en Resumen */
 function renderNext(){const td=todayS(),lim=addDays(td,45),out=[];
- for(const t of S.tasks)if(!t.done&&t.due&&t.due<=lim)out.push({d:t.due,t:t.title,s:"Tarea"+(t.who?" · "+(t.who==="Ambos"?"Luis y Erika":t.who):""),k:"task",id:t.id});
+ for(const t of S.tasks)if(!t.done&&t.due&&t.due<=lim)out.push({d:t.due,t:t.title,s:"Tarea"+(t.who?" · "+(WHON[t.who]||t.who):""),k:"task",id:t.id});
  for(const v of S.vendors)if(v.next&&v.status!=="descartado"&&v.next<=addDays(td,60)&&v.next>=addDays(td,-14))out.push({d:v.next,t:v.name,s:"Cita o pago · "+((VKN[v.kind]||VKN.otro)[1])+(v.status==="contratado"&&num(v.quote)>num(v.paid)?" · saldo "+fmtU(num(v.quote)-num(v.paid)):""),k:"vend",id:v.id});
  for(const i of S.items)if(i.due&&num(i.actual)>num(i.paid)&&i.due<=addDays(td,60))out.push({d:i.due,t:i.name,s:"Pago de "+fmtU(num(i.actual)-num(i.paid)),k:"item",id:i.id});
  out.sort((a,b)=>a.d.localeCompare(b.d));const sh=out.slice(0,8);
@@ -666,13 +735,13 @@ function tableForm(t){t=t||{id:uid(),name:"Mesa "+(S.tables.length+1),cap:10,peo
  wireDel(()=>remove("tables",t.id));
  $("tbf").onsubmit=e=>{e.preventDefault();const o=formObj(e.target);upsert("tables",{id:t.id,name:o.name||"Mesa",cap:num(o.cap),notes:o.notes,people:ppl});closeSheet()}}
 function autoSeat(){const P=people().filter(p=>!seatOf(p.key));const parties={};for(const p of P)(parties[p.g.id]=parties[p.g.id]||{g:p.g,keys:[]}).keys.push(p.key);
- const list=Object.values(parties).sort((a,b)=>(a.g.group||"~").localeCompare(b.g.group||"~")||b.keys.length-a.keys.length);let n=0;
+ const ch=new Set();const list=Object.values(parties).sort((a,b)=>(a.g.group||"~").localeCompare(b.g.group||"~")||b.keys.length-a.keys.length);let n=0;
  for(const pt of list){const grpOf=t=>(t.people||[]).map(k=>{const p=people().find(x=>x.key===k);return p&&p.g.group}).filter(Boolean);
   const fits=S.tables.filter(t=>num(t.cap)-(t.people||[]).length>=pt.keys.length);
   let tb=fits.find(t=>pt.g.group&&grpOf(t).includes(pt.g.group))||fits.find(t=>!(t.people||[]).length)||fits[0]||null;
   if(!tb){tb={id:uid(),name:"Mesa "+(S.tables.length+1),cap:Math.max(10,pt.keys.length),people:[]};S.tables.push(tb)}
-  tb.people=[...(tb.people||[]),...pt.keys];n+=pt.keys.length}
- saveLocal();render();return n}
+  tb.people=[...(tb.people||[]),...pt.keys];ch.add(tb);n+=pt.keys.length}
+ putMany("tables",[...ch]);return n}
 
 /* el día (lo que pasa después de medianoche va al final) */
 const tkey=t=>!t?"99":t<"06:00"?String(24+parseInt(t)).padStart(2,"0")+t.slice(2):t;
@@ -709,8 +778,80 @@ function giftForm(g){g=g||{id:uid(),date:todayS(),thanked:false};const isNew=!S.
  wireDel(()=>remove("gifts",g.id));
  $("gif").onsubmit=e=>{e.preventDefault();const o=formObj(e.target);if(!o.from.trim()){$("f_from").focus();return}upsert("gifts",{id:g.id,...o,value:num(o.value)});closeSheet()}}
 
+/* docs y pagos */
+const PAYM=["Tarjeta","Transferencia","Efectivo","Cheque","Otro"];
+const DOCK=["contrato","formulario","recibo","factura","propuesta"];
+const fmtUc=n=>Number.isInteger(n)?fmtU(n):"$"+new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+const plain=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const vName=id=>{const v=id&&S.vendors.find(x=>x.id===id);return v?v.name:""};
+const payVendor=p=>vName(p.vendorId)||p.vendorName||"";
+const payLate=p=>p.status==="pendiente"&&p.dueDate&&p.dueDate<todayS();
+const fdateY=d=>d?new Date(d+"T12:00").toLocaleDateString("es",{day:"numeric",month:"short",year:"numeric"}):"";
+const fmtC=n=>{n=num(n);const x=fmtX(n);return fmtUc(n)+(x?`<span class="fx"> ≈ ${x}</span>`:"")};
+const vendOpts=cur=>S.vendors.filter(v=>v.status!=="descartado"||v.id===cur).sort((a,b)=>(a.name||"").localeCompare(b.name||"")).map(v=>[v.id,v.name]);
+function renderPays(){const P=S.payments,ok=P.filter(p=>p.status==="pagado"),pe=P.filter(p=>p.status==="pendiente"),sum=l=>Math.round(l.reduce((s,p)=>s+num(p.amount),0)*100)/100;
+ const late=pe.filter(payLate).length,next=pe.filter(p=>p.dueDate&&!payLate(p)).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0],nv=S.files.filter(f=>vName(f.v)).length;
+ $("dStats").innerHTML=stat("Total pagado",fmtC(sum(ok)),`${ok.length} ${ok.length===1?"pago":"pagos"}`)
+  +stat("Pendiente por pagar",fmtC(sum(pe)),late?`${late} ${late===1?"atrasado":"atrasados"}`:next?`próximo: ${esc(fdate(next.dueDate))}`:`${pe.length} ${pe.length===1?"pago":"pagos"}`)
+  +stat("Documentos guardados",S.files.length,`${S.files.length-nv} ${S.files.length-nv===1?"general":"generales"} · ${nv} de proveedores`);
+ const L=P.filter(p=>S.pf==="all"||p.status===S.pf).sort((a,b)=>(a.status==="pagado")-(b.status==="pagado")||(a.status==="pagado"?(b.date||"").localeCompare(a.date||""):(a.dueDate||"9").localeCompare(b.dueDate||"9")));
+ $("pList").innerHTML=L.length?L.map(p=>{const paid=p.status==="pagado",f=p.receiptFileId&&S.files.find(x=>x.id===p.receiptFileId),d=paid?p.date:p.dueDate;
+  return `<div role="button" tabindex="0" class="g" data-pay="${esc(p.id)}"><h3><span>${esc(p.title)}</span><span class="money" style="font-size:17px">${fmtC(p.amount)}</span></h3>
+  <span class="tag ${paid?"yes":payLate(p)?"late":""}">${paid?"Pagado":payLate(p)?"Atrasado":"Pendiente"}</span>${d?`<span class="tag">${paid?"":"Vence "}${esc(fdateY(d))}</span>`:""}${p.method?`<span class="tag">${esc(p.method)}</span>`:""}
+  <div class="meta">${esc([payVendor(p),CATN[p.cat]].filter(Boolean).join(" · "))}</div>${p.notes?`<div class="meta">${esc(p.notes)}</div>`:""}
+  ${f?`<div class="vfiles"><button type="button" class="vfile" data-vf="${esc(f.id)}" aria-label="Ver recibo ${esc(f.name)}"><span class="vfk">${fIcon(f)} Ver recibo</span><span class="vfn">${esc(f.name)}</span></button></div>`:""}</div>`}).join("")
+  :`<div class="empty" style="grid-column:1/-1">${P.length?"Nada en esta vista.":'Aún no hay pagos. Toquen "Registrar pago" para anotar el primero y guardar su recibo.'}</div>`}
+function payForm(p){p=p||{id:uid(),date:todayS(),status:"pagado",cat:"venue",method:"Tarjeta"};const isNew=!S.payments.some(x=>x.id===p.id);let file=null;
+ const files=S.files.slice().sort((a,b)=>(b.kind==="recibo")-(a.kind==="recibo")||(b.at||"").localeCompare(a.at||""));
+ const rOpts=[["","Sin recibo"],...files.map(f=>[f.id,f.name+(vName(f.v)?" · "+vName(f.v):"")])];
+ if(p.receiptFileId&&!files.some(f=>f.id===p.receiptFileId))rOpts.push([p.receiptFileId,"Recibo no disponible"]);
+ const vOpts=[["","Otro (escribir el nombre)"],...vendOpts(p.vendorId)],vid=vName(p.vendorId)?p.vendorId:"";
+ openSheet(`<form id="pyf" class="f"><h2 class="w" style="margin:0 0 4px">${isNew?"Registrar pago":"Editar pago"}</h2>
+ <div class="w"><label for="f_title">Concepto</label><input id="f_title" name="title" value="${esc(p.title||"")}" placeholder="Ej. Depósito Casa de Campo"></div>
+ <div><label for="f_amount">Monto (USD)</label><input id="f_amount" name="amount" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(p.amount??"")}"></div>
+ ${sel("status","Estado",p.status,[["pagado","Pagado"],["pendiente","Pendiente"]])}
+ ${fld("date","Fecha del pago",p.date||todayS(),"date",'id="pDate"')}${fld("dueDate","Fecha límite",p.dueDate,"date",'id="pDue"')}
+ ${sel("method","Forma de pago",p.method||"",[["","Sin definir"],...PAYM.map(m=>[m,m])])}
+ ${sel("vendorId","Proveedor",vid,vOpts)}${fld("vendorName","Nombre del proveedor (opcional)",vid?"":p.vendorName,"text",'id="pVn"')}
+ ${sel("cat","Categoría",p.cat,CATS)}
+ <fieldset><legend>Recibo</legend><div class="w"><label for="f_receiptFileId">Recibo de este pago</label><select id="f_receiptFileId" name="receiptFileId">${rOpts.map(o=>`<option value="${esc(o[0])}" ${o[0]===(p.receiptFileId||"")?"selected":""}>${esc(o[1])}</option>`).join("")}</select></div>
+  <div class="w row"><label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer;color:var(--ink);font-size:16px">+ Subir recibo<input type="file" id="pIn" accept="image/*,application/pdf" style="position:absolute;width:1px;height:1px;opacity:0"></label><button type="button" class="btn ghost" id="pSee">Ver recibo</button></div>
+  <div class="w note" id="fMsg">Suban una foto o PDF de hasta 15 MB, o elijan un archivo que ya esté en la app.</div></fieldset>
+ <div class="w"><label for="f_notes">Notas (no escriban números de tarjeta)</label><textarea id="f_notes" name="notes">${esc(p.notes)}</textarea></div>
+ <div class="w row" style="justify-content:space-between"><div>${isNew?"":`<button type="button" class="btn danger" id="del">Eliminar</button>`}</div>
+ <div class="row"><button type="button" class="btn ghost" id="cancel">Cancelar</button><button class="btn" id="pSave">Guardar</button></div></div></form>`);
+ const form=$("pyf"),rs=$("f_receiptFileId");
+ const sync=()=>{const paid=$("f_status").value==="pagado";$("pDate").hidden=!paid;$("pDue").hidden=paid;$("pVn").hidden=!!$("f_vendorId").value;$("pSee").hidden=!S.files.some(f=>f.id===rs.value)};
+ sync();$("f_status").onchange=sync;rs.onchange=sync;
+ $("f_vendorId").onchange=e=>{const v=S.vendors.find(x=>x.id===e.target.value);if(v)$("f_cat").value=vcat(v);sync()};
+ $("pIn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(!fdb()){$("fMsg").textContent="Los archivos necesitan conexión con la nube.";return}
+  file=f;const old=rs.querySelector('[value="__new"]');if(old)old.remove();rs.add(new Option(f.name+" (se sube al guardar)","__new",true,true));$("fMsg").textContent=`"${f.name}" se subirá al guardar el pago.`;sync()};
+ $("pSee").onclick=()=>{const f=S.files.find(x=>x.id===rs.value);if(!f)return;const keep={...p,...formObj(form)};S.back=()=>payForm(keep);viewFile(f)};
+ wireDel(()=>remove("payments",p.id));
+ form.onsubmit=async e=>{e.preventDefault();if($("pSave").disabled)return;const o=formObj(form);if(!o.title.trim()){$("f_title").focus();return}if(!(num(o.amount)>0)){$("f_amount").focus();return}
+  if(o.receiptFileId==="__new"){$("pSave").disabled=true;const id=await upFile({id:o.vendorId},file,"recibo");if(!id){if(form.isConnected)$("pSave").disabled=false;return}o.receiptFileId=id}
+  const paid=o.status==="pagado";
+  upsert("payments",{id:p.id,...o,title:o.title.trim(),amount:Math.round(num(o.amount)*100)/100,date:paid?o.date:"",vendorName:o.vendorId?vName(o.vendorId):o.vendorName.trim()});if(form.isConnected)closeSheet()}}
+function renderDocs(){const FK=Object.fromEntries(FKIND),q=plain(S.dq);
+ const L=S.files.filter(f=>(S.df==="all"||(S.df==="otro"?!DOCK.includes(f.kind):f.kind===S.df))&&(!q||plain(f.name).includes(q))).sort((a,b)=>(b.at||"").localeCompare(a.at||""));
+ $("docList").innerHTML=L.length?`<ul class="files">${L.map(f=>`<li><button type="button" class="fopen" data-f="${esc(f.id)}"><b>${esc(f.name)}</b><span class="note"><span class="tag">${fIcon(f)} ${esc(FK[f.kind]||"Otro")}</span> ${esc(vName(f.v)||"General de la boda")} · ${esc(isLink(f)?hostOf(f.url):kb(f.size||0))} · ${esc(fdate((f.at||"").slice(0,10)))}</span></button><button type="button" class="fdel" data-fd="${esc(f.id)}" aria-label="Eliminar ${esc(f.name)}">Eliminar</button></li>`).join("")}</ul>`
+  :`<div class="empty">${S.files.length?"Ningún documento coincide con esta vista.":'Aún no hay documentos. Toquen "Subir documento" para guardar el primero.'}</div>`}
+function docForm(){if(!fdb()){openSheet(`<h2 style="margin:0">Subir documento</h2><p class="note">Los archivos necesitan conexión con la nube. Revisen el internet y vuelvan a intentar.</p>`);return}
+ openSheet(`<form id="dcf" class="f"><h2 class="w" style="margin:0 0 4px">Subir documento</h2>
+ <div><label for="fKind">Tipo</label><select id="fKind">${FKIND.map(k=>`<option value="${k[0]}" ${k[0]==="contrato"?"selected":""}>${k[1]}</option>`).join("")}</select></div>
+ <div><label for="dVend">Proveedor (opcional)</label><select id="dVend">${[["","General de la boda"],...vendOpts()].map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join("")}</select></div>
+ <fieldset><legend>Archivo</legend><div class="w"><label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer;color:var(--ink);font-size:16px">+ Elegir archivo<input type="file" id="fIn" multiple style="position:absolute;width:1px;height:1px;opacity:0"></label></div></fieldset>
+ <fieldset><legend>O un enlace</legend><input id="lUrl" type="text" inputmode="url" enterkeyhint="done" autocapitalize="off" autocorrect="off" aria-label="Enlace" placeholder="Pega el enlace"><input id="lName" type="text" aria-label="Nombre del enlace" placeholder="Nombre (opcional)"><div class="w"><button type="button" class="btn ghost" id="lAdd">+ Añadir enlace</button></div></fieldset>
+ <div class="w note" id="fMsg" role="status">Elijan primero el tipo y el proveedor. El archivo se sube en cuanto lo escojan. Máximo 15 MB; todos los que usan la app lo pueden ver.</div>
+ <div class="w row" style="justify-content:flex-end"><button class="btn" id="dDone">Listo</button></div></form>`);
+ const form=$("dcf"),v=()=>({id:$("dVend").value}),link=()=>addLink(v(),$("lUrl").value,$("lName").value,$("fKind").value);
+ const busy=b=>{if(form.isConnected)$("dDone").disabled=$("lAdd").disabled=$("fIn").disabled=b};
+ $("fIn").onchange=async e=>{const fs=[...e.target.files],to=v(),k=$("fKind").value;e.target.value="";busy(true);for(const f of fs)await upFile(to,f,k);busy(false)};
+ $("lAdd").onclick=async()=>{busy(true);await link();busy(false)};
+ form.onsubmit=async e=>{e.preventDefault();if($("dDone").disabled)return;if($("lUrl").value.trim()){busy(true);const id=await link();busy(false);if(!id)return}if(form.isConnected)closeSheet()}}
+
 /* eventos de las secciones nuevas */
-$("addTask").onclick=()=>taskForm();
+$("addTask").onclick=()=>{S.grp=null;taskForm()};
 $("seedTasks").onclick=()=>{const n=seedTasks();$("seedTasks").textContent=n?`Se agregaron ${n} tareas`:"Ya están todas";setTimeout(()=>$("seedTasks").textContent="Cargar tareas sugeridas",3000)};
 $("tList").onclick=e=>{const d=e.target.closest("[data-tdone]");if(d){const t=S.tasks.find(x=>x.id===d.dataset.tdone);if(t){t.done=!t.done;upsert("tasks",t)}return}const c=e.target.closest("[data-task]");if(c)taskForm(S.tasks.find(x=>x.id===c.dataset.task))};
 const segWire=(id,key,fn)=>{$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;S[key]=b.dataset.v;for(const x of $(id).children)x.setAttribute("aria-pressed",x===b);fn()}};
@@ -726,6 +867,13 @@ $("dList").onclick=e=>{const c=e.target.closest("[data-ev]");if(c)eventForm(S.ev
 $("copyDay").onclick=async()=>{const E=S.events.slice().sort((a,b)=>tkey(a.time).localeCompare(tkey(b.time)));
  const txt="Boda Luis y Erika"+(S.settings.date?" · "+new Date(S.settings.date+"T12:00").toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"")+"\n\n"+E.map(e=>`${e.time||"--:--"}  ${e.title}${e.place?" ("+e.place+")":""}${e.who?" · "+e.who:""}`).join("\n");
  try{await navigator.clipboard.writeText(txt);$("copyDay").textContent="¡Copiado! Pégalo en WhatsApp"}catch(e){$("copyDay").textContent="No se pudo copiar"}setTimeout(()=>$("copyDay").textContent="Copiar horario",3000)};
+segWire("fPay","pf",renderPays);segWire("fDoc","df",renderDocs);
+$("docQ").oninput=e=>{S.dq=e.target.value;renderDocs()};
+$("addPay").onclick=()=>{S.grp=null;payForm()};
+$("addDoc").onclick=()=>{S.grp=null;docForm()};
+$("pList").onclick=e=>{S.grp=null;if(vFileClick(e))return;const c=e.target.closest("[data-pay]");if(c)payForm(S.payments.find(x=>x.id===c.dataset.pay))};
+$("docList").onclick=e=>{const o=e.target.closest("[data-f]");if(o){S.grp=S.back=null;viewFile(S.files.find(x=>x.id===o.dataset.f));return}
+ const d=e.target.closest("[data-fd]");if(d){if(d.dataset.sure){const f=S.files.find(x=>x.id===d.dataset.fd);if(f)delFile(f)}else{d.dataset.sure=1;d.textContent="¿Seguro? Toca otra vez"}}};
 $("addGift").onclick=()=>giftForm();
 $("rList").onclick=e=>{const c=e.target.closest("[data-gift]");if(c)giftForm(S.gifts.find(x=>x.id===c.dataset.gift))};
 
@@ -755,18 +903,23 @@ function seedDemo(){
  S.tables=[{id:uid(),name:"Mesa de honor",cap:8,people:[k(6),k(5)],notes:"Frente a la pista"},{id:uid(),name:"Mesa 1",cap:10,people:[k(0),k(0,1),k(1),k(1,1),k(1,2)]},{id:uid(),name:"Mesa 2",cap:10,people:[]}];
  S.events=[["13:00","Peinado y maquillaje","Suite de la novia","Atelier Blanca"],["15:00","Fotos de preparación","Hotel","Fotógrafo"],["16:30","Ceremonia","Jardín de la hacienda","Oficiante"],["17:15","Fotos de familia","Jardín","Vanessa organiza los grupos"],["17:30","Cóctel","Terraza","Banquetes Sabor"],["19:00","Entrada de los novios","Salón","DJ"],["19:10","Primer baile","Pista","DJ"],["19:30","Cena","Salón","Banquetes Sabor"],["20:45","Brindis y discursos","Salón","Padrinos"],["21:00","Pastel","Salón",""],["21:15","Fiesta","Pista","DJ"],["00:30","Salida de los novios","Entrada","Transporte"]].map(([time,title,place,who])=>({id:uid(),time,title,place,who}));
  S.gifts=[{id:uid(),from:"Tía Lucía Pérez",gift:"Juego de copas",value:150,date:addDays(td,-20),occasion:"Compromiso",thanked:true},{id:uid(),from:"Abuela Rosa",gift:"Efectivo",value:500,date:addDays(td,-6),occasion:"Compromiso",thanked:false},{id:uid(),from:"María José Ruiz",gift:"Libro de recetas",value:40,date:addDays(td,-2),occasion:"Compromiso",thanked:false}];
- S.files=[];saveLocal()}
+ S.files=[];idb("readwrite",s=>s.clear()).catch(()=>{});seedPays();saveLocal()}
+function seedPays(){const td=todayS(),v=k=>S.vendors.find(x=>x.kind===k)||{id:"",name:""},L=v("lugar"),C=v("catering");
+ S.payments=[{id:uid(),title:"Depósito del lugar",amount:3000,status:"pagado",date:addDays(td,-40),dueDate:"",method:"Transferencia",vendorId:L.id,vendorName:L.name,cat:"venue",receiptFileId:"",notes:""},
+  {id:uid(),title:"Segundo pago del banquete",amount:4500,status:"pendiente",date:"",dueDate:addDays(td,35),method:"Tarjeta",vendorId:C.id,vendorName:C.name,cat:"catering",receiptFileId:"",notes:""},
+  {id:uid(),title:"Saldo de las argollas",amount:900,status:"pendiente",date:"",dueDate:addDays(td,14),method:"",vendorId:"",vendorName:"Joyería Central",cat:"rings",receiptFileId:"",notes:""}]}
 function loadAll(){const L=local();if(!L.guests){seedDemo();return}
- for(const k of ["guests","items","vendors","tasks","tables","events","gifts"])S[k]=L[k]||[];S.settings=L.settings||{};S.guests.forEach(decorate)}
+ for(const k of ["guests","items","vendors","tasks","tables","events","gifts","files"])S[k]=L[k]||[];S.settings=L.settings||{};S.guests.forEach(decorate);if(L.payments)S.payments=L.payments;else{seedPays();saveLocal()}}
 
 /* ---------- eventos ---------- */
 function tab(t){if(!document.getElementById(t))t="resumen";const nt=["mesas","dia","regalos"].includes(t)?"mas":t;for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-selected",b.dataset.t===nt);for(const s of document.querySelectorAll("main>section"))s.hidden=s.id!==t;try{localStorage.setItem(LS+"tab",t)}catch(e){}}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b){tab(b.dataset.t);scrollTo(0,0)}};
 $("addGuest").onclick=()=>{S.grp=null;guestForm()};
-for(const id of ["gStats","ovGuests","vStats"])$(id).onclick=e=>{const b=e.target.closest("[data-grp]");if(b)openGroup(b.dataset.grp)};
+for(const id of ["gStats","ovGuests","vStats","tStats","ovTasks"])$(id).onclick=e=>{const b=e.target.closest("[data-grp]");if(b)openGroup(b.dataset.grp)};
 $("addItem").onclick=()=>itemForm();
 $("addVendor").onclick=()=>{S.grp=null;vendorForm()};
-$("vList").onclick=e=>{const a=e.target.closest("[data-addv]");if(a){vendorForm(null,a.dataset.addv);return}const c=e.target.closest("[data-v]");if(c)vendorForm(S.vendors.find(v=>v.id===c.dataset.v))};
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches('div[role=button][data-v],div[role=button][data-pay]')){e.preventDefault();e.target.click()}});
+$("vList").onclick=e=>{if(vFileClick(e))return;const a=e.target.closest("[data-addv]");if(a){vendorForm(null,a.dataset.addv);return}const c=e.target.closest("[data-v]");if(c)vendorForm(S.vendors.find(v=>v.id===c.dataset.v))};
 $("fVend").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.vf=b.dataset.v;for(const x of $("fVend").children)x.setAttribute("aria-pressed",x===b);renderVendors()};
 $("gList").onclick=e=>{const pc=e.target.closest("[data-comp]");if(pc){S.showComp[pc.dataset.comp]=!S.showComp[pc.dataset.comp];renderGuests();return}const c=e.target.closest(".g");if(c)guestForm(S.guests.find(g=>g.id===c.dataset.id))};
 $("q").oninput=e=>{S.q=e.target.value;renderGuests()};
@@ -786,10 +939,10 @@ function loadRates(){if(fxLoading)return;const today=new Date().toISOString().sl
  fetch("https://open.er-api.com/v6/latest/USD").then(r=>r.json()).then(d=>{if(d&&d.rates)return d;throw 0}).catch(()=>fetch("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json").then(r=>r.json()).then(j=>{const r={};for(const k in j.usd)r[k.toUpperCase()]=j.usd[k];return {rates:r,time_last_update_unix:Date.parse(j.date)/1000}})).then(d=>{if(d&&d.rates){FX.rates=d.rates;FX.fetched=today;FX.date="actualizada "+new Date((d.time_last_update_unix||Date.now()/1000)*1000).toLocaleDateString("es",{day:"numeric",month:"short"});try{localStorage.setItem("bodaLErates",JSON.stringify({rates:FX.rates,date:FX.date}))}catch(e){}render()}}).catch(()=>{}).finally(()=>{fxLoading=false})}
 if(FX.view)loadRates();
 /* conversión en vivo debajo de cada casilla de dinero */
-const MONEY=new Set(["flightCost","roomCost","quote","paid","deposit","actual"]);
+const MONEY=new Set(["flightCost","roomCost","quote","paid","deposit","actual","amount"]);
 function hints(root){for(const el of root.querySelectorAll('input[type=number]')){if(!(MONEY.has(el.name)||el.id==="sTotal"))continue;
  let h=el.nextElementSibling;if(!h||!h.classList||!h.classList.contains("fxh")){h=document.createElement("div");h.className="fxh";el.after(h);el.addEventListener("input",()=>upd(el))}upd(el)}}
-function upd(el){const h=el.nextElementSibling;if(!h||!h.classList.contains("fxh"))return;const x=el.value!==""?fmtX(num(el.value)):"";h.textContent=el.value===""?"En dólares (USD)":fmtU(num(el.value))+" USD"+(x?" ≈ "+x:"")}
+function upd(el){const h=el.nextElementSibling;if(!h||!h.classList.contains("fxh"))return;const x=el.value!==""?fmtX(num(el.value)):"";h.textContent=el.value===""?"En dólares (USD)":fmtUc(num(el.value))+" USD"+(x?" ≈ "+x:"")}
 $("suggest").onclick=()=>{const t=num(S.settings.total);if(!t){$("sTotal").focus();return}const p={...(S.settings.planned||{})};
  for(const c of CATS)if(!p[c[0]]&&c[2])p[c[0]]=Math.round(t*c[2]/100/50)*50;S.settings.planned=p;saveSettings()};
 $("copyCsv").onclick=async()=>{const cols=["name","type","side","group","rsvp","plus","companions","phone","email","from","airline","arrive","flightIn","depart","flightOut","flightCost","flightBooked","hotel","roomType","checkIn","checkOut","roomWith","roomCost","roomBooked","notes"];
@@ -804,6 +957,10 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").hidden)closeSheet()
 function decorate(g){Object.defineProperty(g,"nights",{value:()=>{if(!g.checkIn||!g.checkOut)return 0;const n=Math.round((new Date(g.checkOut)-new Date(g.checkIn))/864e5);return n>0?n:0},enumerable:false});return g}
 
 /* ---------- inicio ---------- */
+/* buscar versión nueva (evita que el teléfono se quede con una copia vieja) */
+const APPV="2026-12-28a";
+fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const APPV="([^"]+)"/);
+ if(m&&m[1]!==APPV){let k="";try{k=sessionStorage.getItem(LS+"rv")}catch(e){}if(k!==m[1]){try{sessionStorage.setItem(LS+"rv",m[1])}catch(e){}location.reload()}}}).catch(()=>{});
 try{const P=JSON.parse(localStorage.getItem(LS+"prefs")||"{}");tab(P.start||localStorage.getItem(LS+"tab")||"resumen")}catch(e){tab("resumen")}
 const PREF={theme:"",size:"",start:"",sort:"name"};
 try{Object.assign(PREF,JSON.parse(localStorage.getItem(LS+"prefs")||"{}"))}catch(e){}
@@ -820,12 +977,12 @@ function settings(){openSheet(`<div class="f"><h2 class="w" style="margin:0">Aju
  <fieldset><legend>Vista</legend>
   <div class="w"><label>Apariencia</label>${segH("theme",[["","Automática"],["light","Clara"],["dark","Oscura"]])}</div>
   <div class="w"><label>Tamaño de letra</label>${segH("size",[["","Normal"],["big","Grande"],["xl","Muy grande"]])}</div>
-  <div class="w"><label>Pestaña al abrir la app</label>${selH("start",[["","La última usada"],["resumen","Resumen"],["invitados","Invitados"],["proveedores","Proveedores"],["presupuesto","Presupuesto"]])}</div>
+  <div class="w"><label>Pestaña al abrir la app</label>${selH("start",[["","La última usada"],["resumen","Resumen"],["invitados","Invitados"],["tareas","Tareas"],["proveedores","Proveedores"],["presupuesto","Presupuesto"],["documentos","Docs y Pagos"]])}</div>
   <div class="w"><label>Orden de la lista de invitados</label>${selH("sort",[["name","Por nombre"],["si","Confirmados primero"],["travel","Los que viajan primero"],["group","Por grupo"]])}</div>
   <p class="w note" style="margin:0">Estos ajustes de vista son solo para este teléfono; no cambian lo que ven los demás.</p></fieldset>
  <fieldset><legend>Boda</legend>
   <div class="w"><label for="setDate">Fecha de la boda</label><input type="date" id="setDate" value="${esc(S.settings.date||"")}"></div></fieldset>
- <p class="w note" style="margin:0">Versión de prueba 15 · 29 nov</p></div>`);
+ <p class="w note" style="margin:0">Versión de prueba 16 · 28 dic</p></div>`);
  $("setDate").onchange=e=>{S.settings.date=e.target.value;saveSettings()};
  for(const sg of $("sheet").querySelectorAll("[data-pref]"))sg.onclick=e=>{const b=e.target.closest("button");if(!b)return;PREF[sg.dataset.pref]=b.dataset.v;for(const x of sg.children)x.setAttribute("aria-pressed",x===b);savePrefs()};
  for(const el of $("sheet").querySelectorAll("[data-psel]"))el.onchange=()=>{PREF[el.dataset.psel]=el.value;savePrefs()};
